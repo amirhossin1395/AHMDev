@@ -53,16 +53,20 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "published_at=$PUBLISHED_AT" >> "$GITHUB_OUTPUT"
 
-      - name: Validate wiki publishing credential
+      - name: Check wiki publishing credential
+        id: wiki-auth
         env:
           WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
         run: |
           if [ -z "$WIKI_TOKEN" ]; then
-            echo "::error::Add a repository Actions secret named WIKI_TOKEN with permission to write to the AHMDev wiki repository."
-            exit 1
+            echo "::warning::Wiki publishing was skipped. Add the WIKI_TOKEN Actions secret to enable automatic publishing."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish pages to GitHub Wiki
+        if: steps.wiki-auth.outputs.available == 'true'
         env:
           WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
