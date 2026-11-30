@@ -29,7 +29,7 @@ ahm repl
 - `if` / `else`, `while`, `for`, `break`, and `continue`
 - Arrays, indexed reads and writes, and nested arrays
 - Dictionary literals, indexed reads and writes
-- Built-ins: `len`, `str`, `int`, `float`, `type`, `range`, `input`, `keys`, `values`, `has`, `push`, `append`, `pop`, `remove`, and `contains`
+- Built-ins: `len`, `str`, `int`, `float`, `type`, `range`, `input`, `keys`, `values`, `has`, `push`, `append`, `pop`, `remove`, `contains`, `sum`, `min`, `max`, `abs`, `round`, and `sorted`, with Persian aliases for common operations
 - UTF-8 source, line/column syntax and runtime errors
 - Execution-step, call-depth, and collection-size limits
 
