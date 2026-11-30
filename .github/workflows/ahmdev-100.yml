@@ -1,0 +1,30 @@
+name: AHMDev 1.00 tests
+
+on:
+  push:
+    paths:
+      - "1.00/**"
+      - ".github/workflows/ahmdev-100.yml"
+  pull_request:
+    paths:
+      - "1.00/**"
+      - ".github/workflows/ahmdev-100.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 1.00
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest
+      - run: ahm --version
+      - run: ahm run examples/loops.AHMDev
