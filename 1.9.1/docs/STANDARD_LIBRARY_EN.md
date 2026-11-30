@@ -18,3 +18,16 @@ Do not use the fast general-purpose `hash` function for password storage. Use a 
 
 ## Security boundary
 This version does not expose unrestricted filesystem writes, process execution, or network access. Those capabilities require explicit permissions and sandboxing.
+
+
+## Loop forms in 1.9.1
+
+```ahm
+while condition { print "..." }
+for item in collection { print item }
+do { print "runs at least once" } while condition
+repeat 5 { print "repeat" }
+loop { if condition { break } }
+```
+
+All loop forms support `continue` and `break`. `repeat` accepts a non-negative integer and is bounded by the collection-size limit. The interpreter step budget also limits accidental infinite loops.
