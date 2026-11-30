@@ -60,7 +60,11 @@ def build_builtins(vm):
         return result
 
     def join(items, separator=""):
-        return str(separator).join(str(item) for item in items)
+        parts = [str(item) for item in items]
+        separator = str(separator)
+        if len(parts) > vm.MAX_COLLECTION_SIZE or sum(map(len, parts)) + max(0, len(parts) - 1) * len(separator) > vm.MAX_STRING_LENGTH:
+            raise ValueError("خروجی اتصال از سقف اندازه بیشتر است")
+        return separator.join(parts)
 
     def split(value, separator=None):
         return require_string(value, "split").split(separator)
@@ -79,9 +83,10 @@ def build_builtins(vm):
 
     def repeat(value, count):
         count = int(count)
-        if count < 0 or count > vm.MAX_COLLECTION_SIZE:
-            raise ValueError("تعداد تکرار خارج از محدوده است")
-        return str(value) * count
+        value = str(value)
+        if count < 0 or count > vm.MAX_COLLECTION_SIZE or len(value) * count > vm.MAX_STRING_LENGTH:
+            raise ValueError("حاصل تکرار از سقف اندازه بیشتر است")
+        return value * count
 
     def title_case(value):
         return require_string(value, "title").title()
@@ -139,10 +144,16 @@ def build_builtins(vm):
         return value
 
     def safe_json_parse(value):
-        return json.loads(require_string(value, "json_parse"))
+        value = require_string(value, "json_parse")
+        if len(value) > vm.MAX_STRING_LENGTH:
+            raise ValueError("ورودی JSON بیش از حد بزرگ است")
+        return json.loads(value)
 
     def safe_json_stringify(value):
-        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        result = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        if len(result) > vm.MAX_STRING_LENGTH:
+            raise ValueError("خروجی JSON بیش از حد بزرگ است")
+        return result
 
     def digest(value, algorithm="sha256"):
         algorithm = str(algorithm).lower()
@@ -199,6 +210,15 @@ def build_builtins(vm):
     def random_float():
         return random.random()
 
+    def _safe_input(prompt=""):
+        prompt = str(prompt)
+        if len(prompt) > vm.MAX_STRING_LENGTH:
+            raise ValueError("متن ورودی بیش از حد بزرگ است")
+        value = vm.input_fn(prompt)
+        if not isinstance(value, str) or len(value) > vm.MAX_STRING_LENGTH:
+            raise ValueError("پاسخ ورودی بیش از حد بزرگ است")
+        return value
+
     def math_call(name):
         return getattr(math, name)
 
@@ -206,7 +226,7 @@ def build_builtins(vm):
         # Existing 1.00 API: names and behavior are retained.
         "len": len, "str": vm.stringify, "int": int, "float": float,
         "type": vm.type_name, "range": vm.safe_range,
-        "input": lambda prompt="": vm.input_fn(str(prompt)),
+        "input": _safe_input,
         "keys": vm.dictionary_keys, "values": vm.dictionary_values,
         "has": vm.dictionary_has, "push": vm.array_push,
         "append": vm.array_push, "pop": vm.array_pop,
@@ -215,7 +235,7 @@ def build_builtins(vm):
         "round": round, "sorted": sorted,
         "طول": len, "رشته": vm.stringify, "عددصحیح": int,
         "عدداعشاری": float, "نوع": vm.type_name, "بازه": vm.safe_range,
-        "ورودی": lambda prompt="": vm.input_fn(str(prompt)),
+        "ورودی": _safe_input,
         "کلیدها": vm.dictionary_keys, "مقدارها": vm.dictionary_values,
         "دارد": vm.dictionary_has, "افزودن": vm.array_push,
         "حذف_آخر": vm.array_pop, "حذف": vm.array_remove,

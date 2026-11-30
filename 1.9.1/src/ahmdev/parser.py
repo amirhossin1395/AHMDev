@@ -13,9 +13,9 @@ class Node:
 
 class Parser:
     PRECEDENCE = {
-        "OR": 1, "AND": 2, "==": 3, "!=": 3,
+        "OR": 1, "AND": 2, "==": 3, "!=": 3, "IN": 4,
         "<": 4, "<=": 4, ">": 4, ">=": 4,
-        "+": 5, "-": 5, "*": 6, "/": 6, "%": 6,
+        "+": 5, "-": 5, "*": 6, "/": 6, "//": 6, "%": 6, "**": 7,
     }
 
     def __init__(self, tokens):
@@ -57,6 +57,19 @@ class Parser:
         self.expect("}", "آکولاد بسته مورد انتظار بود")
         return Node("block", (body,), opening)
 
+    def if_statement(self, token):
+        condition = self.expression()
+        yes = self.block()
+        no = None
+        if self.accept("ELIF"):
+            no = self.if_statement(self.tokens[self.i - 1])
+        elif self.accept("ELSE"):
+            if self.accept("IF"):
+                no = self.if_statement(self.tokens[self.i - 1])
+            else:
+                no = self.block()
+        return Node("if", (condition, yes, no), token)
+
     def statement(self):
         t = self.current
         if self.accept("LET"):
@@ -76,10 +89,7 @@ class Parser:
                 raise AHMDevSyntaxError("پارامتر تکراری است", t.line, t.column)
             return Node("fn", (name.value, params, self.block()), t)
         if self.accept("IF"):
-            condition = self.expression()
-            yes = self.block()
-            no = self.block() if self.accept("ELSE") else None
-            return Node("if", (condition, yes, no), t)
+            return self.if_statement(t)
         if self.accept("WHILE"):
             return Node("while", (self.expression(), self.block()), t)
         if self.accept("DO"):
@@ -127,7 +137,7 @@ class Parser:
             left = Node("literal", (None,), t)
         elif self.accept("IDENT"):
             left = Node("name", (t.value,), t)
-        elif self.current.kind in ("-", "NOT"):
+        elif self.current.kind in ("-", "+", "NOT"):
             op = self.take().kind
             left = Node("unary", (op, self.expression(7)), t)
         elif self.accept("("):
@@ -182,7 +192,7 @@ class Parser:
             if precedence < min_prec:
                 break
             op_token = self.take()
-            right = self.expression(precedence + 1)
+            right = self.expression(precedence if op == "**" else precedence + 1)
             left = Node("binary", (op, left, right), op_token)
         return left
 

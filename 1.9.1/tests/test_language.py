@@ -220,3 +220,73 @@ def test_infinite_loop_can_exit_with_break():
 def test_persian_loop_aliases():
     source = "تکرار 2 { چاپ \"سلام\" }\nانجام { چاپ \"پایان\" } تاوقتی نادرست"
     assert execute(source) == ["سلام", "سلام", "پایان"]
+
+
+# Language-completeness and resource-boundary regression tests
+
+def test_elif_and_else_if_chains():
+    source = (
+        "let score = 75\n"
+        'if score < 50 { print "fail" } '
+        'elif score < 80 { print "pass" } '
+        'else { print "excellent" }'
+    )
+    assert execute(source) == ["pass"]
+    assert execute('if false { print "a" } else if true { print "b" } else { print "c" }') == ["b"]
+
+
+def test_floor_division_and_power_precedence():
+    assert execute("print 7 // 2\nprint 2 ** 3 ** 2\nprint -2 ** 2\nprint 2 ** -2") == [
+        "3", "512", "-4", "0.25"
+    ]
+
+
+def test_membership_operator_for_collections_and_strings():
+    assert execute('print 2 in [1, 2, 3]\nprint "hm" in "ahmdev"\nprint "x" in {"x": 1}') == [
+        "true", "true", "true"
+    ]
+
+
+def test_unary_plus_requires_a_number():
+    assert execute("print +4") == ["4"]
+    with pytest.raises(AHMDevError):
+        execute('print +"4"')
+
+
+def test_cyclic_collection_stringification_is_safe():
+    output = []
+    Interpreter(output=output.append).run("let a = []\npush(a, a)\nprint a")
+    assert output == ["[[<cycle>]]"]
+
+
+def test_arithmetic_collection_growth_is_limited():
+    vm = Interpreter(output=lambda _: None)
+    vm.MAX_COLLECTION_SIZE = 3
+    with pytest.raises(AHMDevError):
+        vm.run("print [1, 2] * 2")
+
+
+def test_arithmetic_integer_growth_is_limited():
+    vm = Interpreter(output=lambda _: None)
+    vm.MAX_NUMBER_BITS = 8
+    with pytest.raises(AHMDevError):
+        vm.run("print 2 ** 20")
+
+
+def test_source_size_limit_is_enforced():
+    vm = Interpreter(output=lambda _: None)
+    vm.MAX_SOURCE_LENGTH = 3
+    with pytest.raises(AHMDevError):
+        vm.run("print 123")
+
+
+def test_input_size_is_limited():
+    vm = Interpreter(output=lambda _: None, input_fn=lambda _: "x" * 10)
+    vm.MAX_STRING_LENGTH = 5
+    with pytest.raises(AHMDevError):
+        vm.run('print input("value")')
+
+
+def test_nested_loop_and_function_loop_control_boundaries():
+    source = "fn f() { for x in [1, 2] { if x == 1 { continue } print x } }\nf()"
+    assert execute(source) == ["2"]
