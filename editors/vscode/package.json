@@ -1,28 +1,35 @@
 {
   "name": "ahmdev-language",
   "displayName": "AHMDev Language Support",
-  "description": "Syntax highlighting and language configuration for AHMDev Persian/English source files.",
-  "version": "1.0.1",
+  "description": "Persian and English language support for AHMDev .AHMDev source files: syntax highlighting, snippets, brackets and comments.",
+  "version": "1.0.2",
   "publisher": "ahmdev",
-  "engines": {
-    "vscode": "^1.80.0"
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "keywords": ["AHMDev", "Persian", "Farsi", "فارسی", "programming language", "syntax highlighting"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amirhossin1395/AHMDev.git",
+    "directory": "editors/vscode"
   },
-  "categories": ["Programming Languages"],
+  "homepage": "https://github.com/amirhossin1395/AHMDev/tree/main/editors/vscode",
+  "bugs": { "url": "https://github.com/amirhossin1395/AHMDev/issues" },
   "contributes": {
-    "languages": [
-      {
-        "id": "ahmdev",
-        "aliases": ["AHMDev", "اهام‌دِو"],
-        "extensions": [".AHMDev"],
-        "configuration": "./language-configuration.json"
-      }
-    ],
-    "grammars": [
-      {
-        "language": "ahmdev",
-        "scopeName": "source.ahmdev",
-        "path": "./syntaxes/ahmdev.tmLanguage.json"
-      }
-    ]
+    "languages": [{
+      "id": "ahmdev",
+      "aliases": ["AHMDev", "اهام‌دِو"],
+      "extensions": [".AHMDev"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "ahmdev",
+      "scopeName": "source.ahmdev",
+      "path": "./syntaxes/ahmdev.tmLanguage.json"
+    }],
+    "snippets": [{
+      "language": "ahmdev",
+      "path": "./snippets/ahmdev.json"
+    }]
   }
 }
