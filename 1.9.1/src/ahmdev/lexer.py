@@ -15,6 +15,7 @@ KEYWORDS = {
     "let": "LET", "بگذار": "LET", "متغیر": "LET",
     "fn": "FN", "تابع": "FN",
     "if": "IF", "اگر": "IF",
+    "elif": "ELIF", "وگرنه_اگر": "ELIF",
     "else": "ELSE", "وگرنه": "ELSE",
     "while": "WHILE", "تاوقتی": "WHILE", "تا_وقتی": "WHILE",
     "return": "RETURN", "بازگردان": "RETURN", "برگردان": "RETURN",
@@ -32,7 +33,7 @@ KEYWORDS = {
     "repeat": "REPEAT", "تکرار": "REPEAT",
     "loop": "LOOP", "همیشه": "LOOP",
 }
-TWO_CHAR = {"==", "!=", "<=", ">="}
+TWO_CHAR = {"==", "!=", "<=", ">=", "//", "**"}
 ONE_CHAR = set("+-*/%(){}[],=:<>")
 
 class Lexer:
