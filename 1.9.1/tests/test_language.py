@@ -202,3 +202,21 @@ def test_random_bounds_and_dates():
 
 def test_persian_standard_library_expansion():
     assert execute('چاپ ریشه(49)\nچاپ بزرگ("سلام")\nچاپ امروز() == امروز()') == ["7.0", "سلام", "true"]
+
+
+def test_repeat_counted_loop():
+    assert execute("repeat 3 { print \"x\" }") == ["x", "x", "x"]
+
+
+def test_do_while_executes_body_at_least_once():
+    source = "let i = 0\ndo { i = i + 1 } while i < 3\nprint i"
+    assert execute(source) == ["3"]
+
+
+def test_infinite_loop_can_exit_with_break():
+    assert execute("loop { print \"once\" break }") == ["once"]
+
+
+def test_persian_loop_aliases():
+    source = "تکرار 2 { چاپ \"سلام\" }\nانجام { چاپ \"پایان\" } تاوقتی نادرست"
+    assert execute(source) == ["سلام", "سلام", "پایان"]
