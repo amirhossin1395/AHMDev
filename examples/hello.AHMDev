@@ -1,0 +1,5 @@
+# AHMDev accepts Persian and English identifiers and strings.
+let نام = "جهان"
+print "سلام " + نام
+let greeting = "Hello, world!"
+print greeting
