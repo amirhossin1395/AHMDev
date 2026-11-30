@@ -226,7 +226,7 @@ def test_persian_loop_aliases():
 
 def test_elif_and_else_if_chains():
     source = (
-        "let score = 75\\n"
+        "let score = 75\n"
         'if score < 50 { print "fail" } '
         'elif score < 80 { print "pass" } '
         'else { print "excellent" }'
@@ -236,13 +236,13 @@ def test_elif_and_else_if_chains():
 
 
 def test_floor_division_and_power_precedence():
-    assert execute("print 7 // 2\\nprint 2 ** 3 ** 2\\nprint -2 ** 2\\nprint 2 ** -2") == [
+    assert execute("print 7 // 2\nprint 2 ** 3 ** 2\nprint -2 ** 2\nprint 2 ** -2") == [
         "3", "512", "-4", "0.25"
     ]
 
 
 def test_membership_operator_for_collections_and_strings():
-    assert execute('print 2 in [1, 2, 3]\\nprint "hm" in "ahmdev"\\nprint "x" in {"x": 1}') == [
+    assert execute('print 2 in [1, 2, 3]\nprint "hm" in "ahmdev"\nprint "x" in {"x": 1}') == [
         "true", "true", "true"
     ]
 
@@ -255,7 +255,7 @@ def test_unary_plus_requires_a_number():
 
 def test_cyclic_collection_stringification_is_safe():
     output = []
-    Interpreter(output=output.append).run("let a = []\\npush(a, a)\\nprint a")
+    Interpreter(output=output.append).run("let a = []\npush(a, a)\nprint a")
     assert output == ["[[<cycle>]]"]
 
 
@@ -288,5 +288,5 @@ def test_input_size_is_limited():
 
 
 def test_nested_loop_and_function_loop_control_boundaries():
-    source = "fn f() { for x in [1, 2] { if x == 1 { continue } print x } }\\nf()"
+    source = "fn f() { for x in [1, 2] { if x == 1 { continue } print x } }\nf()"
     assert execute(source) == ["2"]
