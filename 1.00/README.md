@@ -35,6 +35,8 @@ ahm repl
 
 ## Examples
 
+See [collections.AHMDev](examples/collections.AHMDev) for a runnable arrays/dictionaries example.
+
 ```ahm
 let scores = [10, 20, 30]
 scores[1] = 25
