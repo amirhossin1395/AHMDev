@@ -28,6 +28,9 @@ KEYWORDS = {
     "for": "FOR", "برای": "FOR", "in": "IN", "در": "IN",
     "break": "BREAK", "بشکن": "BREAK",
     "continue": "CONTINUE", "ادامه": "CONTINUE",
+    "do": "DO", "انجام": "DO",
+    "repeat": "REPEAT", "تکرار": "REPEAT",
+    "loop": "LOOP", "همیشه": "LOOP",
 }
 TWO_CHAR = {"==", "!=", "<=", ">="}
 ONE_CHAR = set("+-*/%(){}[],=:<>")
