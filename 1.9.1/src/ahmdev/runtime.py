@@ -161,6 +161,52 @@ class Interpreter:
                         break
             finally:
                 self.loop_depth -= 1
+        elif kind == "do_while":
+            body, condition = values
+            self.loop_depth += 1
+            try:
+                while True:
+                    try:
+                        self.execute(body, env)
+                    except ContinueSignal:
+                        pass
+                    except BreakSignal:
+                        break
+                    if not self.truth(self.evaluate(condition, env)):
+                        break
+            finally:
+                self.loop_depth -= 1
+        elif kind == "repeat":
+            count = self.evaluate(values[0], env)
+            if isinstance(count, bool) or not isinstance(count, int):
+                raise AHMDevRuntimeError("تعداد تکرار باید عدد صحیح باشد",
+                                         node.token.line, node.token.column)
+            if count < 0 or count > self.MAX_COLLECTION_SIZE:
+                raise AHMDevRuntimeError("تعداد تکرار خارج از محدوده است",
+                                         node.token.line, node.token.column)
+            self.loop_depth += 1
+            try:
+                for _ in range(count):
+                    try:
+                        self.execute(values[1], env)
+                    except ContinueSignal:
+                        continue
+                    except BreakSignal:
+                        break
+            finally:
+                self.loop_depth -= 1
+        elif kind == "loop":
+            self.loop_depth += 1
+            try:
+                while True:
+                    try:
+                        self.execute(values[0], env)
+                    except ContinueSignal:
+                        continue
+                    except BreakSignal:
+                        break
+            finally:
+                self.loop_depth -= 1
         elif kind == "for":
             name, iterable_node, body = values
             iterable = self.evaluate(iterable_node, env)
