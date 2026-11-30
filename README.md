@@ -1,230 +1,295 @@
-# AHMDev | A Persian and English Programming Language
-
-**AHMDev** is an independent, general-purpose programming language project designed to let developers write code using Persian or English keywords, Persian or Latin identifiers, and UTF-8 text.
-
-**AHMDev 0.2.0** includes a working, installable interpreter. This release is the foundation of the language, not a claim that the language is complete or production-ready. See the documentation and roadmap for the current implementation status.
-
-## AHMDev 1.00 development preview
-
-The independent [1.00 development interpreter](1.00/) is now at package version 1.0.1. It adds arrays and dictionaries with indexed access, Persian/English standard-library helpers, expanded collection operations, Persian and English language references, and initial VS Code syntax support. Its 36-test suite passes on Python 3.10 through 3.13. It remains a development build, not a stable release. See [the 1.00 release notes](releases/1.00.md).
-
-## Persian and English in the same language
-
-AHMDev supports both keyword styles:
-
-```ahm
-# English
-let name = "World"
-print "Hello " + name
-
-fn square(number) {
-    return number * number
-}
-print square(7)
-```
-
-```ahm
-# Persian
-بگذار نام = "دنیا"
-چاپ "سلام " + نام
-
-تابع مربع(عدد) {
-    بازگردان عدد * عدد
-}
-چاپ مربع(7)
-```
-
-Variable and function names can also be written in Persian or English. The official source file extension is **.AHMDev**.
-
-## Current features (0.2)
-
-- Interpreter implemented in Python 3.10+, with no external runtime dependencies
-- Persian and English keywords
-- Variables, numbers, strings, arrays, and arithmetic/logical operators
-- if/else conditions, while loops, functions, and return
-- Built-ins: `len`, `str`, `int`, `float`, `type`, `range`, and `input`
-- Basic error messages with line and column information
-- Execution-step and call-depth limits
-- Command-line interface, syntax checking, REPL, and automated tests
-- Persian and English documentation
-
-## Version folders and releases
-
-Each project version has its own root-level folder named after the exact version, such as `1.00/` or `1.01/`. The current 1.00 workspace is under development; the active interpreter remains 0.2.0 until the 1.00 acceptance criteria are met.
-
-Release notes are kept under `releases/`. Every official release should also have a matching Git tag and a published GitHub Release after all required tests and CI checks pass. A release-notes file is not itself a published GitHub Release.
-
-## Installation
-
-```bash
-git clone https://github.com/amirhossin1395/AHMDev.git
-cd AHMDev
-python -m pip install -e ".[dev]"
-```
-
-## Run AHMDev programs
-
-```bash
-ahm run examples/hello.AHMDev
-ahm check examples/hello.AHMDev
-ahm repl
-```
-
-You can also run the interpreter without installing the command-line entry point:
-
-```bash
-python -m ahmdev run examples/hello.AHMDev
-```
-
-## Run tests
-
-```bash
-python -m pytest
-```
-
-GitHub Actions runs the test suite against multiple Python versions.
-
-## Project structure
-
-- `src/ahmdev/`: lexer, parser, runtime, and CLI
-- `examples/`: sample programs using the .AHMDev extension
-- `tests/`: automated tests
-- `docs/LANGUAGE_EN.md`: English language reference
-- `docs/READING_GUIDE_EN.md`: English reading guide
-- `docs/LANGUAGE_FA.md`: Persian language reference
-- `docs/ROADMAP.md`: project roadmap
-- `docs/TECHNICAL_ARCHITECTURE.md`: overall language and compiler architecture
-- `docs/COMPILER_DESIGN.md`: compiler pipeline and backend design
-- `docs/SYSTEM_PROGRAMMING.md`: systems and freestanding programming requirements
-
-## Security and current limitations
-
-The current interpreter does not expose direct filesystem, network, or system-command APIs to AHMDev programs by default. Execution-step and function-call-depth limits are provided, but they are not a replacement for an operating-system sandbox. Run untrusted code only in an isolated environment.
-
-## Long-term vision: applications and operating systems
-
-The long-term goal is for AHMDev to support both high-level application development and low-level systems programming, including freestanding programs, kernels, and device drivers. The proposed design uses an LLVM-based native backend initially, a hybrid managed/manual memory model, explicit unsafe boundaries, and first-class Persian and English syntax.
-
-These are development goals, not current 0.2 capabilities. The current release is a Python-based interpreter and cannot compile native executables or operating-system kernels. See the [technical architecture](docs/TECHNICAL_ARCHITECTURE.md), [compiler design](docs/COMPILER_DESIGN.md), [systems programming requirements](docs/SYSTEM_PROGRAMMING.md), and [roadmap](docs/ROADMAP.md).
-
-Integration with AHMDesktopOS and AIO packages may be developed in the future, but those are not part of the current 0.2 runtime.
-
-## Contributing
-
-Open an issue to report a bug or suggest a feature. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
-
-## License
-
-MIT. See [LICENSE](LICENSE) for details.
-
----
-
 # AHMDev | زبان برنامه‌نویسی فارسی و انگلیسی
 
-**AHMDev** یک پروژهٔ زبان برنامه‌نویسی مستقل و چندمنظوره است که برای نوشتن کد با کلیدواژه‌های فارسی یا انگلیسی، شناسه‌های فارسی/لاتین و متن UTF-8 طراحی می‌شود.
+<p align="center">
+  <strong>یک زبان، دو شیوهٔ نوشتن: فارسی و English</strong><br>
+  زبان برنامه‌نویسی مستقل با پسوند رسمی <code>.AHMDev</code>
+</p>
 
-**AHMDev 0.2.0** یک مفسر اجرایی و قابل نصب دارد. این نسخه پایهٔ توسعه است، نه ادعای یک زبان کامل و نهایی. وضعیت هر قابلیت در مستندات و نقشهٔ راه مشخص شده است.
+<p align="center">
+  <a href="https://github.com/amirhossin1395/AHMDev/actions"><img alt="CI" src="https://github.com/amirhossin1395/AHMDev/actions/workflows/ahmdev-100.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
+  <img alt="Source extension" src="https://img.shields.io/badge/source-.AHMDev-7c3aed">
+</p>
 
-## 🌍 فارسی و English، هر دو زبان
+AHMDev یک زبان برنامه‌نویسی مستقل و چندمنظوره در حال توسعه است. هدف آن فراهم‌کردن تجربه‌ای یکپارچه برای برنامه‌نویسی با کلیدواژه‌ها و شناسه‌های فارسی یا انگلیسی است. فایل‌های منبع با UTF-8 و پسوند اختصاصی `.AHMDev` نوشته می‌شوند.
 
-هر دو سبک زیر در یک پروژه قابل استفاده‌اند:
+> **وضعیت پروژه:** نسخهٔ پایهٔ 0.2.0 یک مفسر قابل اجرا دارد. پوشهٔ مستقل `1.00/` خط توسعهٔ جدیدتر است و بستهٔ مفسر آن در حال حاضر 1.0.1 است. این خط هنوز پیش‌انتشار توسعه‌ای است و نباید با کامپایلر Native یا نسخهٔ پایدار 1.0 اشتباه گرفته شود.
+
+## فهرست
+- [ویژگی‌های زبان](#ویژگیهای-زبان)
+- [نمونه کد](#نمونه-کد)
+- [نسخه‌ها و وضعیت پیاده‌سازی](#نسخهها-وضعیت-پیادهسازی)
+- [شروع سریع](#شروع-سریع)
+- [افزونه Visual Studio Code](#افزونه-visual-studio-code)
+- [ساختار مخزن](#ساختار-مخزن)
+- [نقشه راه](#نقشه-راه)
+- [امنیت و محدودیت‌ها](#امنیت-و-محدودیتها)
+- [مشارکت](#مشارکت)
+- [English](#english)
+
+## ویژگی‌های زبان
+
+### هویت فارسی و انگلیسی
+- کلیدواژه‌های فارسی و انگلیسی در یک زبان واحد
+- شناسه‌های فارسی و لاتین
+- پشتیبانی متن UTF-8
+- پسوند رسمی فایل منبع: `.AHMDev`
+
+### امکانات پیاده‌سازی‌شده در خط توسعه 1.00
+- متغیرها، اعداد، رشته‌ها و مقدارهای بولی و تهی
+- آرایه‌ها و دیکشنری‌ها، خواندن و تغییر مقدار با اندیس
+- اندیس منفی آرایه
+- شرط‌های `if/else`
+- حلقه‌های `while` و `for/in`
+- کنترل حلقه با `break` و `continue`
+- تعریف تابع و `return`
+- عملگرهای حسابی، مقایسه‌ای و منطقی
+- توابع داخلی برای رشته، عدد، آرایه، دیکشنری و بازه
+- CLI برای اجرا و REPL
+- کنترل تعداد گام اجرا، عمق فراخوانی و اندازه مجموعه‌ها
+
+### نمونهٔ امکانات کتابخانهٔ داخلی 1.00
+
+| انگلیسی | فارسی | کاربرد |
+|---|---|---|
+| `len` | `طول` | تعداد عناصر |
+| `str` | `رشته` | تبدیل به رشته |
+| `int` | `عددصحیح` | تبدیل به عدد صحیح |
+| `float` | `عدداعشاری` | تبدیل به عدد اعشاری |
+| `type` | `نوع` | نوع مقدار |
+| `range` | `بازه` | ساخت بازه |
+| `input` | `ورودی` | دریافت ورودی |
+| `keys` | `کلیدها` | کلیدهای دیکشنری |
+| `values` | `مقدارها` | مقدارهای دیکشنری |
+| `has` | `دارد` | بررسی وجود کلید |
+| `push` | `افزودن` | افزودن به آرایه |
+| `sum` | `جمع` | مجموع |
+| `min` | `کمینه` | کمترین مقدار |
+| `max` | `بیشینه` | بیشترین مقدار |
+
+همچنین `pop`، `remove`، `contains`، `abs`، `round` و `sorted` در دسترس‌اند. جزئیات کامل در [مرجع فارسی زبان](1.00/docs/LANGUAGE_FA.md) آمده است.
+
+## نمونه کد
+
+### فارسی
 
 ```ahm
-# کلیدواژه‌های فارسی
-بگذار نام = "دنیا"
+بگذار نام = "جهان"
 چاپ "سلام " + نام
 
 تابع مربع(عدد) {
     بازگردان عدد * عدد
 }
-چاپ مربع(7)
+
+چاپ مربع(۷)
+
+بگذار نمره‌ها = [۱۸, ۲۰, ۱۵]
+چاپ جمع(نمره‌ها)
+
+برای نمره در نمره‌ها {
+    چاپ نمره
+}
 ```
 
+### English
+
 ```ahm
-# English keywords
 let name = "World"
 print "Hello " + name
 
 fn square(number) {
     return number * number
 }
+
 print square(7)
+
+let scores = [18, 20, 15]
+print sum(scores)
+
+for score in scores {
+    print score
+}
 ```
 
-می‌توان نام متغیر و تابع را هم فارسی یا انگلیسی انتخاب کرد. پسوند رسمی فایل منبع دقیقاً **.AHMDev** است.
+### آرایه و دیکشنری در 1.00
 
-## امکانات فعلی 0.2
+```ahm
+let person = {"name": "Ada", "active": true}
+person["score"] = 100
 
-- مفسر مستقل با Python 3.10+ و بدون وابستگی runtime خارجی
-- کلیدواژه‌های فارسی و انگلیسی
-- متغیرها، اعداد، رشته‌ها، آرایه‌ها و عملگرهای حسابی/منطقی
-- شرط if/else، حلقه while و توابع با return
-- توابع داخلی: `len`, `str`, `int`, `float`, `type`, `range`, `input`
-- پیام خطای پایه با شمارهٔ خط و ستون
-- محدودیت تعداد گام‌های اجرا و عمق فراخوانی
-- CLI، بررسی نحوی، REPL و تست خودکار
-- راهنمای فارسی و انگلیسی
+print person["name"]
+print has(person, "score")
+print keys(person)
+```
 
-## پوشه‌بندی نسخه‌ها و انتشارها
+نمونه‌های بیشتر در پوشهٔ [1.00/examples](1.00/examples/) قرار دارند.
 
-هر نسخه پوشه‌ای مستقل در ریشهٔ مخزن دارد که نام آن دقیقاً شمارهٔ همان نسخه است؛ مانند `1.00/` یا `1.01/`. فضای کاری 1.00 فعلاً در حال توسعه است و مفسر اجرایی فعال تا زمان گذراندن معیارهای پذیرش 1.00 همچنان 0.2.0 باقی می‌ماند.
+## نسخه‌ها و وضعیت پیاده‌سازی
 
-یادداشت انتشار هر نسخه در پوشهٔ `releases/` نگهداری می‌شود. هر انتشار رسمی باید پس از موفقیت تست‌ها و CI، یک Git tag و یک GitHub Release متناظر هم داشته باشد. فایل یادداشت انتشار به‌تنهایی انتشار رسمی GitHub نیست.
+| مسیر | وضعیت | توضیح |
+|---|---|---|
+| ریشهٔ مخزن | 0.2.0 | مفسر پایه و قابل نصب |
+| `1.00/` | 1.0.1 توسعه‌ای | مفسر مستقل با آرایه، دیکشنری و امکانات بیشتر |
+| `editors/vscode/` | 1.0.2 توسعه‌ای | افزونهٔ زبان برای VS Code |
 
-## نصب
+تست‌های خط توسعهٔ 1.00 روی Python 3.10، 3.11، 3.12 و 3.13 اجرا می‌شوند. هر نسخه پوشهٔ مستقل خود را در ریشه دارد و یادداشت‌های انتشار در `releases/` نگهداری می‌شوند.
+
+- [کد نسخه 1.00](1.00/)
+- [تغییرات 1.00](1.00/CHANGELOG.md)
+- [یادداشت انتشار 1.00](releases/1.00.md)
+- [نقشهٔ راه](docs/ROADMAP.md)
+
+**توجه:** نسخهٔ 1.00 هنوز پیش‌انتشار توسعه‌ای است. کامپایلر Native، LLVM، سیستم نوع ایستا، کلاس‌ها، import، خودمیزبانی و هدف‌های کرنل/درایور هنوز تکمیل نشده‌اند.
+
+## شروع سریع
+
+### نیازمندی‌ها
+- Python 3.10 یا جدیدتر
+- pip
+- Git برای دریافت مخزن
+
+### اجرای نسخهٔ پایهٔ ریشه
+
+در پوشهٔ اصلی مخزن:
 
 ```bash
 git clone https://github.com/amirhossin1395/AHMDev.git
 cd AHMDev
 python -m pip install -e ".[dev]"
-```
-
-## اجرا
-
-```bash
+ahm --help
 ahm run examples/hello.AHMDev
 ahm check examples/hello.AHMDev
 ahm repl
+python -m pytest
 ```
 
-بدون نصب بسته:
+### اجرای نسخهٔ توسعه‌ای 1.00
+
+```bash
+cd AHMDev/1.00
+python -m pip install -e ".[dev]"
+ahm --version
+ahm run examples/loops.AHMDev
+ahm run examples/collections.AHMDev
+python -m pytest
+```
+
+اگر از قبل داخل پوشهٔ مخزن هستید، فقط دستورهای بعد از `cd AHMDev/1.00` را اجرا کنید.
+
+### اجرای بدون نصب CLI
+
+از ریشهٔ مخزن:
 
 ```bash
 python -m ahmdev run examples/hello.AHMDev
 ```
 
-## اجرای تست‌ها
+برای اجرای خط توسعهٔ 1.00 بدون نصب CLI، ابتدا وارد پوشهٔ `1.00` شوید و سپس اجرا کنید:
 
 ```bash
-python -m pytest
+python -m ahmdev run examples/collections.AHMDev
 ```
 
-GitHub Actions تست‌ها را روی چند نسخهٔ Python اجرا می‌کند.
+## افزونهٔ Visual Studio Code
 
-## ساختار پروژه
+پوشهٔ `editors/vscode/` شامل افزونهٔ AHMDev برای شناسایی فایل‌های `.AHMDev`، رنگ‌آمیزی نحوی کلیدواژه‌های فارسی و انگلیسی، رشته‌ها، اعداد، عملگرها و توضیحات، جفت‌سازی براکت‌ها و قطعه‌کدهای آماده است.
 
-- `src/ahmdev/`: lexer، parser، runtime و CLI
-- `examples/`: برنامه‌های نمونه با پسوند .AHMDev
-- `tests/`: تست‌های خودکار
-- `docs/LANGUAGE_FA.md`: مرجع فارسی
-- `docs/LANGUAGE_EN.md`: مرجع زبان انگلیسی
-- `docs/READING_GUIDE_EN.md`: راهنمای خواندن انگلیسی
-- `docs/ROADMAP.md`: نقشهٔ راه
+- [کد افزونه و راهنمای نصب](editors/vscode/README.md)
+- [تغییرات افزونه](editors/vscode/CHANGELOG.md)
 
-## امنیت و محدودیت‌های نسخهٔ فعلی
+**وضعیت انتشار Marketplace:** بسته‌بندی و گردش‌کار انتشار خودکار در مخزن آماده‌سازی شده است؛ اما نمایش در Visual Studio Marketplace منوط به ثبت ناشر و فعال‌سازی Trusted Publishing در حساب Marketplace است. تا زمان تأیید انتشار، افزونه را از سورس مخزن نصب کنید یا فایل VSIX ساخته‌شده در GitHub Actions را دریافت کنید.
 
-مفسر فعلی به‌صورت پیش‌فرض API مستقیم برای فایل‌سیستم، شبکه یا اجرای فرمان‌های سیستم در اختیار برنامه نمی‌گذارد. محدودیت گام اجرا و عمق تابع وجود دارد، اما این محدودیت‌ها جایگزین sandbox امنیتی سیستم‌عامل نیستند. کد ناشناس را فقط در محیط ایزوله اجرا کنید.
+## ساختار مخزن
 
-## هدف بلندمدت
+```text
+AHMDev/
+├── src/ahmdev/              # مفسر پایه 0.2.0
+├── examples/                # نمونه‌های نسخهٔ پایه
+├── tests/                   # تست‌های نسخهٔ پایه
+├── docs/                    # معماری، طراحی کامپایلر و نقشهٔ راه
+├── 1.00/                    # خط توسعهٔ مستقل 1.00
+│   ├── src/ahmdev/          # lexer، parser، runtime و CLI
+│   ├── tests/               # تست‌های نسخهٔ 1.00
+│   ├── examples/            # نمونه برنامه‌ها
+│   └── docs/                # مرجع فارسی و انگلیسی
+├── editors/vscode/          # افزونهٔ VS Code
+├── releases/                # یادداشت‌های انتشار
+└── .github/workflows/       # CI و بسته‌بندی افزونه
+```
 
-AHMDev برای کاربردهای عمومی از جمله ابزارهای خط فرمان، برنامه‌های دسکتاپ، اتوماسیون، آموزش و توسعهٔ نرم‌افزار طراحی می‌شود. برای رسیدن به این هدف باید کتابخانهٔ استاندارد، ماژول‌ها، مدیریت بسته، APIهای کنترل‌شده، ابزارهای توسعه، کامپایلر و پشتیبانی چندسکویی در نسخه‌های بعدی تکمیل شوند.
+## نقشه راه
 
-ارتباط با AHMDesktopOS و بسته‌های AIO در آینده قابل توسعه است، اما هنوز بخشی از قابلیت اجرایی 0.2 نیست.
+1. تکمیل و تثبیت معناشناسی هستهٔ زبان
+2. نوع‌های ایستا، تحلیل معنایی و پیام خطای دقیق‌تر
+3. کلاس‌ها، ساختارها و ماژول‌ها
+4. کتابخانهٔ استاندارد و مدیریت بسته
+5. ابزارهای توسعه، formatter، debugger و LSP
+6. IR تایپ‌شده و نمونهٔ اولیهٔ backend مبتنی بر LLVM
+7. کامپایل Native و تعامل با C
+8. برنامه‌نویسی سیستمی، مدیریت حافظه و حالت freestanding
+9. خودمیزبانی و در آینده پشتیبانی از کرنل و درایور
+
+این موارد هدف‌های توسعه‌اند و نباید به‌عنوان قابلیت فعلی معرفی شوند.
+
+## امنیت و محدودیت‌ها
+
+مفسر فعلی محیط اجرای امن و ایزولهٔ سیستم‌عامل محسوب نمی‌شود. محدودیت گام اجرا، عمق فراخوانی و اندازهٔ مجموعه‌ها برای کنترل خطاهای رایج هستند و جایگزین sandbox نیستند. برنامه‌های ناشناس را فقط در محیط ایزوله اجرا کنید.
 
 ## مشارکت
 
-برای گزارش خطا یا پیشنهاد قابلیت Issue بسازید. راهنمای مشارکت: [CONTRIBUTING.md](CONTRIBUTING.md).
+از گزارش باگ، پیشنهاد قابلیت، بهبود مستندات و مشارکت در کد استقبال می‌شود. لطفاً پیش از ارسال تغییرات:
+1. مسئله یا پیشنهاد را در Issues بررسی کنید.
+2. تغییر را در شاخه‌ای جداگانه انجام دهید.
+3. تست‌های مربوط را اجرا کنید.
+4. توضیح روشن و نمونهٔ قابل بازتولید در Pull Request بنویسید.
 
 ## مجوز
 
-MIT. جزئیات در [LICENSE](LICENSE).
+این پروژه تحت مجوز MIT منتشر می‌شود. متن کامل در فایل [LICENSE](LICENSE) قرار دارد.
+
+---
+
+# English
+
+AHMDev is an independent general-purpose programming language project with bilingual Persian and English syntax, UTF-8 identifiers and text, and the dedicated `.AHMDev` source extension.
+
+## Current status
+- **Root interpreter:** version 0.2.0, implemented in Python 3.10+.
+- **1.00 development line:** package version 1.0.1, with arrays, dictionaries, indexed access, loops, functions, built-ins and Persian aliases. This is a development preview, not a stable native compiler.
+- **VS Code extension:** language support is maintained in `editors/vscode/`.
+
+## Quick start
+
+```bash
+git clone https://github.com/amirhossin1395/AHMDev.git
+cd AHMDev
+python -m pip install -e ".[dev]"
+ahm --help
+ahm run examples/hello.AHMDev
+python -m pytest
+```
+
+To use the 1.00 development interpreter:
+
+```bash
+cd 1.00
+python -m pip install -e ".[dev]"
+ahm --version
+ahm run examples/collections.AHMDev
+python -m pytest
+```
+
+## Project links
+- [Persian language reference](1.00/docs/LANGUAGE_FA.md)
+- [English language reference](1.00/docs/LANGUAGE_EN.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Compiler design](docs/COMPILER_DESIGN.md)
+- [Systems programming plan](docs/SYSTEM_PROGRAMMING.md)
+- [VS Code extension](editors/vscode/README.md)
+- [Release notes](releases/)
+
+Native compilation, LLVM, static typing, modules, self-hosting, FFI, and kernel/driver targets are future development goals, not current features.
+
+Contributions are welcome through GitHub Issues and Pull Requests. AHMDev is licensed under MIT.
