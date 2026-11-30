@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ahmdev"
-version = "1.0.0"
-description = "AHMDev 1.00 bilingual programming language interpreter"
+version = "1.0.1"
+description = "AHMDev bilingual Persian and English programming language interpreter"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
