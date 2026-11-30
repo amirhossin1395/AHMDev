@@ -27,6 +27,10 @@ class ContinueSignal(Exception):
 
 class Interpreter:
     MAX_COLLECTION_SIZE = 100_000
+    MAX_SOURCE_LENGTH = 1_000_000
+    MAX_STRING_LENGTH = 1_000_000
+    MAX_NUMBER_BITS = 4_096
+    MAX_STRINGIFY_DEPTH = 100
 
     def __init__(self, output=print, input_fn=input, max_steps=100_000, max_depth=100):
         self.output, self.input_fn = output, input_fn
@@ -86,17 +90,42 @@ class Interpreter:
         if isinstance(value, Function): return "function"
         return "native"
 
-    def stringify(self, value):
+    def stringify(self, value, _seen=None, _depth=0):
+        if _depth > self.MAX_STRINGIFY_DEPTH:
+            raise ValueError("عمق تبدیل مقدار به رشته بیش از حد مجاز است")
         if value is True: return "true"
         if value is False: return "false"
         if value is None: return "null"
-        if isinstance(value, list):
-            return "[" + ", ".join(self.stringify(x) for x in value) + "]"
-        if isinstance(value, dict):
-            return "{" + ", ".join(
-                self.stringify(k) + ": " + self.stringify(v) for k, v in value.items()
-            ) + "}"
-        return str(value)
+        if isinstance(value, (list, dict)):
+            if _seen is None:
+                _seen = set()
+            identity = id(value)
+            if identity in _seen:
+                return "[<cycle>]" if isinstance(value, list) else "{<cycle>}"
+            _seen.add(identity)
+            try:
+                if isinstance(value, list):
+                    result = "[" + ", ".join(self.stringify(x, _seen, _depth + 1) for x in value) + "]"
+                else:
+                    result = "{" + ", ".join(self.stringify(k, _seen, _depth + 1) + ": " + self.stringify(v, _seen, _depth + 1) for k, v in value.items()) + "}"
+            finally:
+                _seen.remove(identity)
+            if len(result) > self.MAX_STRING_LENGTH:
+                raise ValueError("خروجی رشته‌ای بیش از حد مجاز است")
+            return result
+        result = str(value)
+        if len(result) > self.MAX_STRING_LENGTH:
+            raise ValueError("خروجی رشته‌ای بیش از حد مجاز است")
+        return result
+
+    def check_value_size(self, value, node):
+        if isinstance(value, (str, list, tuple, dict)):
+            limit = self.MAX_STRING_LENGTH if isinstance(value, str) else self.MAX_COLLECTION_SIZE
+            if len(value) > limit:
+                raise AHMDevRuntimeError("اندازهٔ مقدار از سقف مجاز بیشتر است", node.token.line, node.token.column)
+        if isinstance(value, int) and not isinstance(value, bool) and value.bit_length() > self.MAX_NUMBER_BITS:
+            raise AHMDevRuntimeError("اندازهٔ عدد صحیح از سقف مجاز بیشتر است", node.token.line, node.token.column)
+        return value
 
     def tick(self, node):
         self.steps += 1
@@ -106,6 +135,10 @@ class Interpreter:
 
     def run(self, source):
         self.steps = 0
+        if not isinstance(source, str):
+            raise AHMDevRuntimeError("کد ورودی باید رشته باشد")
+        if len(source) > self.MAX_SOURCE_LENGTH:
+            raise AHMDevRuntimeError("حجم کد منبع از سقف مجاز بیشتر است")
         tree = parse(source)
         self.execute(tree, self.globals)
         return None
@@ -291,7 +324,13 @@ class Interpreter:
                                          node.token.line, node.token.column) from error
         if kind == "unary":
             value = self.evaluate(values[1], env)
-            return -value if values[0] == "-" else not self.truth(value)
+            if values[0] == "-":
+                return self.check_value_size(-value, node)
+            if values[0] == "+":
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise AHMDevRuntimeError("عملگر + فقط روی عدد کار می‌کند", node.token.line, node.token.column)
+                return value
+            return not self.truth(value)
         if kind == "binary":
             op, left_node, right_node = values
             left = self.evaluate(left_node, env)
@@ -300,17 +339,32 @@ class Interpreter:
             if op == "OR":
                 return self.truth(left) or self.truth(self.evaluate(right_node, env))
             right = self.evaluate(right_node, env)
+            if op == "+" and isinstance(left, (str, list, tuple)) and type(left) is type(right):
+                limit = self.MAX_STRING_LENGTH if isinstance(left, str) else self.MAX_COLLECTION_SIZE
+                if len(left) + len(right) > limit:
+                    raise AHMDevRuntimeError("حاصل اتصال از سقف اندازه بیشتر است", node.token.line, node.token.column)
+            if op == "*" and isinstance(left, (str, list, tuple)) and isinstance(right, int):
+                limit = self.MAX_STRING_LENGTH if isinstance(left, str) else self.MAX_COLLECTION_SIZE
+                if len(left) * max(0, right) > limit:
+                    raise AHMDevRuntimeError("حاصل تکرار از سقف اندازه بیشتر است", node.token.line, node.token.column)
+            if op == "*" and isinstance(right, (str, list, tuple)) and isinstance(left, int):
+                limit = self.MAX_STRING_LENGTH if isinstance(right, str) else self.MAX_COLLECTION_SIZE
+                if len(right) * max(0, left) > limit:
+                    raise AHMDevRuntimeError("حاصل تکرار از سقف اندازه بیشتر است", node.token.line, node.token.column)
+            if op == "**" and isinstance(right, int) and abs(right) > self.MAX_NUMBER_BITS:
+                raise AHMDevRuntimeError("توان عددی از سقف مجاز بیشتر است", node.token.line, node.token.column)
             operations = {
                 "+": lambda: left + right, "-": lambda: left - right,
                 "*": lambda: left * right, "/": lambda: left / right,
-                "%": lambda: left % right, "==": lambda: left == right,
+                "//": lambda: left // right, "%": lambda: left % right,
+                "**": lambda: left ** right, "==": lambda: left == right,
                 "!=": lambda: left != right, "<": lambda: left < right,
                 "<=": lambda: left <= right, ">": lambda: left > right,
-                ">=": lambda: left >= right,
+                ">=": lambda: left >= right, "IN": lambda: left in right,
             }
             try:
-                return operations[op]()
-            except (TypeError, ValueError, ZeroDivisionError, KeyError) as error:
+                return self.check_value_size(operations[op](), node)
+            except (TypeError, ValueError, ZeroDivisionError, KeyError, OverflowError) as error:
                 raise AHMDevRuntimeError(f"عملیات نامعتبر: {error}",
                                          node.token.line, node.token.column) from error
         if kind == "call":
