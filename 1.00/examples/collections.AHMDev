@@ -1,0 +1,20 @@
+# AHMDev 1.00.1 collection example
+# آرایه‌ها و دیکشنری‌ها
+
+let scores = [10, 20, 30]
+scores[1] = 25
+push(scores, 40)
+print scores
+print sum(scores)
+print scores[-1]
+
+let user = {"name": "Amir", "active": true}
+user["score"] = 95
+print user["name"]
+print has(user, "score")
+print keys(user)
+print values(user)
+
+برای key در user {
+    چاپ key
+}
