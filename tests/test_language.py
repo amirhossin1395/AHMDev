@@ -7,8 +7,19 @@ def execute(source):
     Interpreter(output=output.append).run(source)
     return output
 
-def test_persian_and_english():
-    assert execute('let نام = "دنیا"\nprint "سلام " + نام\nprint "Hello"') == ["سلام دنیا", "Hello"]
+def test_persian_keywords_and_identifiers():
+    source = 'بگذار نام = "دنیا"\nچاپ "سلام " + نام'
+    assert execute(source) == ["سلام دنیا"]
+
+def test_english_keywords():
+    assert execute('let name = "World"\nprint "Hello " + name') == ["Hello World"]
+
+def test_mixed_language_functions():
+    source = 'تابع مربع(عدد) { بازگردان عدد * عدد }\nprint مربع(7)'
+    assert execute(source) == ["49"]
+
+def test_boolean_aliases():
+    assert execute('اگر درست و نه نادرست { چاپ "yes" } وگرنه { چاپ "no" }') == ["yes"]
 
 def test_math_and_variables():
     assert execute("let x = 4\nlet y = x * 3 + 1\nprint y") == ["13"]
