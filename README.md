@@ -44,6 +44,12 @@ Variable and function names can also be written in Persian or English. The offic
 - Command-line interface, syntax checking, REPL, and automated tests
 - Persian and English documentation
 
+## Version folders and releases
+
+Each project version has its own root-level folder named after the exact version, such as `1.00/` or `1.01/`. The current 1.00 workspace is under development; the active interpreter remains 0.2.0 until the 1.00 acceptance criteria are met.
+
+Release notes are kept under `releases/`. Every official release should also have a matching Git tag and a published GitHub Release after all required tests and CI checks pass. A release-notes file is not itself a published GitHub Release.
+
 ## Installation
 
 ```bash
@@ -154,6 +160,12 @@ print square(7)
 - محدودیت تعداد گام‌های اجرا و عمق فراخوانی
 - CLI، بررسی نحوی، REPL و تست خودکار
 - راهنمای فارسی و انگلیسی
+
+## پوشه‌بندی نسخه‌ها و انتشارها
+
+هر نسخه پوشه‌ای مستقل در ریشهٔ مخزن دارد که نام آن دقیقاً شمارهٔ همان نسخه است؛ مانند `1.00/` یا `1.01/`. فضای کاری 1.00 فعلاً در حال توسعه است و مفسر اجرایی فعال تا زمان گذراندن معیارهای پذیرش 1.00 همچنان 0.2.0 باقی می‌ماند.
+
+یادداشت انتشار هر نسخه در پوشهٔ `releases/` نگهداری می‌شود. هر انتشار رسمی باید پس از موفقیت تست‌ها و CI، یک Git tag و یک GitHub Release متناظر هم داشته باشد. فایل یادداشت انتشار به‌تنهایی انتشار رسمی GitHub نیست.
 
 ## نصب
 
