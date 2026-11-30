@@ -1,0 +1,14 @@
+# AHMDev 1.00 loop examples
+برای عدد در range(6) {
+    اگر عدد == 2 {
+        ادامه
+    }
+    اگر عدد == 5 {
+        بشکن
+    }
+    چاپ عدد
+}
+
+for letter in ["A", "H", "M"] {
+    print letter
+}
