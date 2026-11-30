@@ -82,6 +82,15 @@ class Parser:
             return Node("if", (condition, yes, no), t)
         if self.accept("WHILE"):
             return Node("while", (self.expression(), self.block()), t)
+        if self.accept("DO"):
+            body = self.block()
+            self.expect("WHILE", "بعد از بدنهٔ do، شرط while لازم است")
+            return Node("do_while", (body, self.expression()), t)
+        if self.accept("REPEAT"):
+            count = self.expression()
+            return Node("repeat", (count, self.block()), t)
+        if self.accept("LOOP"):
+            return Node("loop", (self.block(),), t)
         if self.accept("FOR"):
             name = self.expect("IDENT", "نام متغیر حلقه لازم است")
             self.expect("IN", "کلیدواژهٔ in یا در لازم است")
