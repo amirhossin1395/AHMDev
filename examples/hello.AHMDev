@@ -1,5 +1,6 @@
-# AHMDev accepts Persian and English identifiers and strings.
-let نام = "جهان"
-print "سلام " + نام
-let greeting = "Hello, world!"
-print greeting
+# نمونهٔ دو زبانه / Bilingual example
+بگذار نام = "جهان"
+چاپ "سلام " + نام
+
+let name = "World"
+print "Hello " + name
