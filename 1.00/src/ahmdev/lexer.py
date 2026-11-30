@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from .errors import AHMDevSyntaxError
 
+
 @dataclass(frozen=True)
 class Token:
     kind: str
@@ -9,25 +10,27 @@ class Token:
     line: int
     column: int
 
+
 KEYWORDS = {
-    "let":"LET", "بگذار":"LET", "متغیر":"LET",
-    "fn":"FN", "تابع":"FN",
-    "if":"IF", "اگر":"IF",
-    "else":"ELSE", "وگرنه":"ELSE",
-    "while":"WHILE", "تاوقتی":"WHILE", "تا_وقتی":"WHILE",
-    "return":"RETURN", "بازگردان":"RETURN", "برگردان":"RETURN",
-    "true":"TRUE", "درست":"TRUE",
-    "false":"FALSE", "نادرست":"FALSE",
-    "null":"NULL", "تهی":"NULL",
-    "and":"AND", "و":"AND",
-    "or":"OR", "یا":"OR",
-    "not":"NOT", "نه":"NOT",
-    "print":"PRINT", "چاپ":"PRINT",
-    "for":"FOR", "برای":"FOR", "in":"IN", "در":"IN",
-    "break":"BREAK", "بشکن":"BREAK", "continue":"CONTINUE", "ادامه":"CONTINUE",
+    "let": "LET", "بگذار": "LET", "متغیر": "LET",
+    "fn": "FN", "تابع": "FN",
+    "if": "IF", "اگر": "IF",
+    "else": "ELSE", "وگرنه": "ELSE",
+    "while": "WHILE", "تاوقتی": "WHILE", "تا_وقتی": "WHILE",
+    "return": "RETURN", "بازگردان": "RETURN", "برگردان": "RETURN",
+    "true": "TRUE", "درست": "TRUE",
+    "false": "FALSE", "نادرست": "FALSE",
+    "null": "NULL", "تهی": "NULL",
+    "and": "AND", "و": "AND",
+    "or": "OR", "یا": "OR",
+    "not": "NOT", "نه": "NOT",
+    "print": "PRINT", "چاپ": "PRINT",
+    "for": "FOR", "برای": "FOR", "in": "IN", "در": "IN",
+    "break": "BREAK", "بشکن": "BREAK",
+    "continue": "CONTINUE", "ادامه": "CONTINUE",
 }
 TWO_CHAR = {"==", "!=", "<=", ">="}
-ONE_CHAR = set("+-*/%(){}[],=<>")
+ONE_CHAR = set("+-*/%(){}[],=:<>")
 
 class Lexer:
     def __init__(self, source):
@@ -66,7 +69,7 @@ class Lexer:
                         if self.i >= len(self.source):
                             raise AHMDevSyntaxError("رشته ناقص است", line, col)
                         esc = self.advance()
-                        chars.append({"n":"\n", "t":"\t", "r":"\r", '"':'"', "\\":"\\"}.get(esc, esc))
+                        chars.append({"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\"}.get(esc, esc))
                     else:
                         chars.append(c)
                 if self.i >= len(self.source):
@@ -78,7 +81,7 @@ class Lexer:
                 start = self.i
                 while self.i < len(self.source) and self.source[self.i].isdigit():
                     self.advance()
-                if self.i + 1 < len(self.source) and self.source[self.i] == "." and self.source[self.i+1].isdigit():
+                if self.i + 1 < len(self.source) and self.source[self.i] == "." and self.source[self.i + 1].isdigit():
                     self.advance()
                     while self.i < len(self.source) and self.source[self.i].isdigit():
                         self.advance()
@@ -98,7 +101,7 @@ class Lexer:
                 word = self.source[start:self.i]
                 self.tokens.append(Token(KEYWORDS.get(word, "IDENT"), word, line, col))
                 continue
-            two = self.source[self.i:self.i+2]
+            two = self.source[self.i:self.i + 2]
             if two in TWO_CHAR:
                 self.advance()
                 self.advance()
@@ -111,6 +114,7 @@ class Lexer:
             raise AHMDevSyntaxError(f"نویسهٔ ناشناخته: {ch}", line, col)
         self.tokens.append(Token("EOF", None, self.line, self.col))
         return self.tokens
+
 
 def tokenize(source):
     return Lexer(source).tokenize()
