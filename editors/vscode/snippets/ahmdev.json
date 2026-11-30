@@ -1,0 +1,42 @@
+{
+  "AHMDev Hello World (English)": {
+    "prefix": "ahm-main-en",
+    "body": ["let name = \"World\"", "print \"Hello \" + name"],
+    "description": "A minimal AHMDev program in English"
+  },
+  "AHMDev سلام فارسی": {
+    "prefix": "ahm-main-fa",
+    "body": ["بگذار نام = \"دنیا\"", "چاپ \"سلام \" + نام"],
+    "description": "یک برنامهٔ سادهٔ AHMDev به فارسی"
+  },
+  "AHMDev Function": {
+    "prefix": "ahm-fn",
+    "body": ["fn ${1:function_name}(${2:argument}) {", "    ${3:return argument}", "}"],
+    "description": "Function declaration"
+  },
+  "AHMDev If Else": {
+    "prefix": "ahm-if",
+    "body": ["if ${1:condition} {", "    ${2:print \"yes\"}", "} else {", "    ${3:print \"no\"}", "}"],
+    "description": "If/else statement"
+  },
+  "AHMDev For Loop": {
+    "prefix": "ahm-for",
+    "body": ["for ${1:item} in ${2:items} {", "    ${3:print item}", "}"],
+    "description": "For/in loop"
+  },
+  "AHMDev While Loop": {
+    "prefix": "ahm-while",
+    "body": ["let ${1:index} = 0", "while ${1:index} < ${2:limit} {", "    ${3:print index}", "    ${1:index} = ${1:index} + 1", "}"],
+    "description": "While loop"
+  },
+  "AHMDev Array": {
+    "prefix": "ahm-array",
+    "body": ["let ${1:items} = [${2:1}, ${3:2}, ${4:3}]"],
+    "description": "Array literal"
+  },
+  "AHMDev Dictionary": {
+    "prefix": "ahm-dict",
+    "body": ["let ${1:person} = {", "    \"name\": \"${2:Ada}\",", "    \"active\": true", "}"],
+    "description": "Dictionary literal"
+  }
+}
