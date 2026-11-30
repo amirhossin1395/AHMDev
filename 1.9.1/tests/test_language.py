@@ -163,3 +163,42 @@ def test_dictionary_capacity_is_enforced_on_assignment():
     vm.MAX_COLLECTION_SIZE = 1
     with pytest.raises(AHMDevError):
         vm.run('let d = {"a": 1}\nd["b"] = 2')
+
+
+def test_expanded_math_and_statistics_library():
+    assert execute("print sqrt(81)\nprint mean([2, 4, 6])\nprint clamp(12, 0, 10)") == ["9.0", "4", "10"]
+
+
+def test_expanded_string_library():
+    assert execute('print upper("ahm")\nprint join(["a", "b"], "-")\nprint substring("hello", 1, 4)') == ["AHM", "a-b", "ell"]
+
+
+def test_expanded_collection_library():
+    source = "let a = [1, 2]\nextend(a, [3, 4])\nprint unique([1, 1, 2])\nprint flatten([[1, 2], [3]])\nprint a"
+    assert execute(source) == ["[1, 2]", "[1, 2, 3]", "[1, 2, 3, 4]"]
+
+
+def test_dictionary_helpers():
+    assert execute('let d = {"a": 1}\nset(d, "b", 2)\nprint get(d, "b")\nprint delete(d, "a")') == ["2", "1"]
+
+
+def test_json_round_trip_and_hash():
+    source = 'let data = json_parse("{\\"ok\\":true}")\nprint data["ok"]\nprint len(hash("abc", "sha256"))'
+    assert execute(source) == ["true", "64"]
+
+
+def test_base64_and_url_helpers():
+    assert execute('print base64_decode(base64_encode("سلام"))\nprint url_decode(url_encode("a b"))') == ["سلام", "a b"]
+
+
+def test_regex_helpers():
+    assert execute('print regex_test("[0-9]+", "abc123")\nprint regex_findall("[0-9]+", "a1b22")') == ["true", "[1, 22]"]
+
+
+def test_random_bounds_and_dates():
+    output = execute("print random_int(3, 3)\nprint date_add_days(\"2024-01-01\", 2)")
+    assert output == ["3", "2024-01-03"]
+
+
+def test_persian_standard_library_expansion():
+    assert execute('چاپ ریشه(49)\nچاپ بزرگ("سلام")\nچاپ امروز() == امروز()') == ["7.0", "سلام", "true"]
