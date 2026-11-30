@@ -83,14 +83,19 @@ GitHub Actions runs the test suite against multiple Python versions.
 - `docs/READING_GUIDE_EN.md`: English reading guide
 - `docs/LANGUAGE_FA.md`: Persian language reference
 - `docs/ROADMAP.md`: project roadmap
+- `docs/TECHNICAL_ARCHITECTURE.md`: overall language and compiler architecture
+- `docs/COMPILER_DESIGN.md`: compiler pipeline and backend design
+- `docs/SYSTEM_PROGRAMMING.md`: systems and freestanding programming requirements
 
 ## Security and current limitations
 
 The current interpreter does not expose direct filesystem, network, or system-command APIs to AHMDev programs by default. Execution-step and function-call-depth limits are provided, but they are not a replacement for an operating-system sandbox. Run untrusted code only in an isolated environment.
 
-## Long-term vision
+## Long-term vision: applications and operating systems
 
-AHMDev is intended to grow into a general-purpose language for command-line tools, desktop applications, automation, education, and software development. Reaching that goal will require future work on the standard library, modules, package management, controlled APIs, developer tools, compilation, and cross-platform support.
+The long-term goal is for AHMDev to support both high-level application development and low-level systems programming, including freestanding programs, kernels, and device drivers. The proposed design uses an LLVM-based native backend initially, a hybrid managed/manual memory model, explicit unsafe boundaries, and first-class Persian and English syntax.
+
+These are development goals, not current 0.2 capabilities. The current release is a Python-based interpreter and cannot compile native executables or operating-system kernels. See the [technical architecture](docs/TECHNICAL_ARCHITECTURE.md), [compiler design](docs/COMPILER_DESIGN.md), [systems programming requirements](docs/SYSTEM_PROGRAMMING.md), and [roadmap](docs/ROADMAP.md).
 
 Integration with AHMDesktopOS and AIO packages may be developed in the future, but those are not part of the current 0.2 runtime.
 
