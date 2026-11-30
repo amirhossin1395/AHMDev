@@ -3,23 +3,30 @@ from dataclasses import dataclass
 from .parser import Node, parse
 from .errors import AHMDevRuntimeError
 
+
 @dataclass
 class Function:
     params: list
     body: Node
     closure: dict
 
+
 class ReturnSignal(Exception):
     def __init__(self, value):
         self.value = value
 
+
 class BreakSignal(Exception):
     pass
+
 
 class ContinueSignal(Exception):
     pass
 
+
 class Interpreter:
+    MAX_COLLECTION_SIZE = 100_000
+
     def __init__(self, output=print, input_fn=input, max_steps=100_000, max_depth=100):
         self.output, self.input_fn = output, input_fn
         self.max_steps, self.steps = max_steps, 0
@@ -33,14 +40,56 @@ class Interpreter:
             "type": self.type_name,
             "range": self.safe_range,
             "input": lambda prompt="": self.input_fn(str(prompt)),
+            "keys": self.dictionary_keys,
+            "values": self.dictionary_values,
+            "has": self.dictionary_has,
+            "push": self.array_push,
+            "append": self.array_push,
+            "pop": self.array_pop,
+            "remove": self.array_remove,
+            "contains": lambda container, item: item in container,
         }
 
     def safe_range(self, *args):
         values = [int(x) for x in args]
         result = range(*values)
-        if len(result) > 100_000:
+        if len(result) > self.MAX_COLLECTION_SIZE:
             raise ValueError("range بیش از حد بزرگ است")
         return list(result)
+
+    def dictionary_keys(self, value):
+        if not isinstance(value, dict):
+            raise TypeError("keys فقط روی دیکشنری کار می‌کند")
+        return list(value.keys())
+
+    def dictionary_values(self, value):
+        if not isinstance(value, dict):
+            raise TypeError("values فقط روی دیکشنری کار می‌کند")
+        return list(value.values())
+
+    def dictionary_has(self, value, key):
+        if not isinstance(value, dict):
+            raise TypeError("has فقط روی دیکشنری کار می‌کند")
+        return key in value
+
+    def array_push(self, value, item):
+        if not isinstance(value, list):
+            raise TypeError("push فقط روی آرایه کار می‌کند")
+        if len(value) >= self.MAX_COLLECTION_SIZE:
+            raise ValueError("ظرفیت آرایه تکمیل شده است")
+        value.append(item)
+        return value
+
+    def array_pop(self, value, index=-1):
+        if not isinstance(value, list):
+            raise TypeError("pop فقط روی آرایه کار می‌کند")
+        return value.pop(int(index))
+
+    def array_remove(self, value, item):
+        if not isinstance(value, list):
+            raise TypeError("remove فقط روی آرایه کار می‌کند")
+        value.remove(item)
+        return value
 
     def type_name(self, value):
         if value is None: return "null"
@@ -48,6 +97,7 @@ class Interpreter:
         if isinstance(value, (int, float)): return "number"
         if isinstance(value, str): return "string"
         if isinstance(value, list): return "array"
+        if isinstance(value, dict): return "dictionary"
         if isinstance(value, Function): return "function"
         return "native"
 
@@ -57,6 +107,10 @@ class Interpreter:
         if value is None: return "null"
         if isinstance(value, list):
             return "[" + ", ".join(self.stringify(x) for x in value) + "]"
+        if isinstance(value, dict):
+            return "{" + ", ".join(
+                self.stringify(k) + ": " + self.stringify(v) for k, v in value.items()
+            ) + "}"
         return str(value)
 
     def tick(self, node):
@@ -84,6 +138,20 @@ class Interpreter:
             if name not in env:
                 raise AHMDevRuntimeError(f"متغیر تعریف نشده: {name}", node.token.line, node.token.column)
             env[name] = self.evaluate(values[1], env)
+        elif kind == "assign_index":
+            container = self.evaluate(values[0], env)
+            index = self.evaluate(values[1], env)
+            value = self.evaluate(values[2], env)
+            try:
+                if isinstance(container, list) and isinstance(index, int):
+                    container[index] = value
+                elif isinstance(container, dict):
+                    container[index] = value
+                else:
+                    raise TypeError("فقط آرایه و دیکشنری قابل تغییر با اندیس هستند")
+            except (TypeError, IndexError, KeyError) as error:
+                raise AHMDevRuntimeError(f"انتساب به اندیس نامعتبر است: {error}",
+                                         node.token.line, node.token.column) from error
         elif kind == "print":
             self.output(self.stringify(self.evaluate(values[0], env)))
         elif kind == "expr":
@@ -113,7 +181,7 @@ class Interpreter:
                 raise AHMDevRuntimeError(
                     "مقدار سمت راست for باید آرایه، رشته یا بازه باشد",
                     node.token.line, node.token.column)
-            if len(iterable) > 100_000:
+            if len(iterable) > self.MAX_COLLECTION_SIZE:
                 raise AHMDevRuntimeError("تعداد عناصر حلقه بیش از حد مجاز است",
                                          node.token.line, node.token.column)
             self.loop_depth += 1
@@ -157,7 +225,37 @@ class Interpreter:
                 raise AHMDevRuntimeError(f"نام تعریف نشده: {values[0]}", node.token.line, node.token.column)
             return env[values[0]]
         if kind == "array":
-            return [self.evaluate(item, env) for item in values[0]]
+            result = [self.evaluate(item, env) for item in values[0]]
+            if len(result) > self.MAX_COLLECTION_SIZE:
+                raise AHMDevRuntimeError("ظرفیت آرایه بیش از حد مجاز است",
+                                         node.token.line, node.token.column)
+            return result
+        if kind == "dictionary":
+            result = {}
+            for key_node, value_node in values[0]:
+                key = self.evaluate(key_node, env)
+                try:
+                    if key in result:
+                        raise AHMDevRuntimeError("کلید تکراری در دیکشنری",
+                                                 node.token.line, node.token.column)
+                    result[key] = self.evaluate(value_node, env)
+                except TypeError as error:
+                    raise AHMDevRuntimeError("کلید دیکشنری باید تغییرناپذیر باشد",
+                                             node.token.line, node.token.column) from error
+            if len(result) > self.MAX_COLLECTION_SIZE:
+                raise AHMDevRuntimeError("ظرفیت دیکشنری بیش از حد مجاز است",
+                                         node.token.line, node.token.column)
+            return result
+        if kind == "index":
+            container = self.evaluate(values[0], env)
+            index = self.evaluate(values[1], env)
+            try:
+                if isinstance(container, (list, tuple, str)) and not isinstance(index, int):
+                    raise TypeError("اندیس آرایه و رشته باید عدد صحیح باشد")
+                return container[index]
+            except (TypeError, IndexError, KeyError) as error:
+                raise AHMDevRuntimeError(f"دسترسی به اندیس نامعتبر است: {error}",
+                                         node.token.line, node.token.column) from error
         if kind == "unary":
             value = self.evaluate(values[1], env)
             return -value if values[0] == "-" else not self.truth(value)
