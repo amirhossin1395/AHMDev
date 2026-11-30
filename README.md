@@ -293,3 +293,12 @@ python -m pytest
 Native compilation, LLVM, static typing, modules, self-hosting, FFI, and kernel/driver targets are future development goals, not current features.
 
 Contributions are welcome through GitHub Issues and Pull Requests. AHMDev is licensed under MIT.
+
+
+## مستندات و ویکی | Wiki
+
+- [ورود به GitHub Wiki](https://github.com/amirhossin1395/AHMDev/wiki)
+- [منبع صفحات ویکی در مخزن](wiki/)
+- [راهنمای راه‌اندازی انتشار خودکار ویکی](wiki/Publishing.md)
+
+The repository Wiki is the long-form documentation hub. Its source pages live in `wiki/` and are synchronized on each published GitHub Release after the one-time Wiki and `WIKI_TOKEN` setup.
