@@ -146,3 +146,20 @@ def test_invalid_string_index_is_reported():
 def test_assignment_to_non_indexable_is_reported():
     with pytest.raises(AHMDevError):
         execute('let s = "abc"\ns[0] = "x"')
+
+
+def test_persian_standard_library_aliases():
+    source = "بگذار داده = [2, 4, 6]\nچاپ طول(داده)\nچاپ جمع(داده)\nچاپ کمینه(داده)\nچاپ بیشینه(داده)"
+    assert execute(source) == ["3", "12", "2", "6"]
+
+
+def test_dictionary_iteration_yields_keys():
+    source = 'برای کلید در {"a": 1, "b": 2} { چاپ کلید }'
+    assert execute(source) == ["a", "b"]
+
+
+def test_dictionary_capacity_is_enforced_on_assignment():
+    vm = Interpreter(output=lambda _: None)
+    vm.MAX_COLLECTION_SIZE = 1
+    with pytest.raises(AHMDevError):
+        vm.run('let d = {"a": 1}\nd["b"] = 2')
