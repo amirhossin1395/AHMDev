@@ -25,7 +25,7 @@ public:
     }
 
     double parse() {
-        const double value = expression(0);
+        const double value = expression(1);
         if (kind_ != Kind::End) fail("نویسهٔ اضافی پس از عبارت");
         return finite(value);
     }
