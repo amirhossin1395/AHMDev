@@ -1,20 +1,11 @@
-# تغییرات AHMDev 1.00
+# AHMDev 1.00 changelog
 
-## وضعیت انتشار
+## 1.00.0 development build
+- Added `for` loops over arrays, tuples, strings, and ranges.
+- Added English keywords `for`, `in`, `break`, and `continue`.
+- Added Persian aliases `برای`, `در`, `بشکن`, and `ادامه`.
+- Added loop-control validation and nested-loop handling.
+- Added a 100,000-item iteration cap.
+- Added regression tests for loop behavior and invalid use.
 
-هنوز منتشر نشده است. این فایل در طول توسعه به‌روزرسانی می‌شود.
-
-## برنامهٔ تغییرات
-
-- [ ] تثبیت مشخصات زبان و قواعد lexer/parser
-- [ ] تکمیل ساختارهای داده و دسترسی به اعضا
-- [ ] تکمیل کنترل جریان و مدیریت خطا
-- [ ] جداسازی تحلیل معنایی از parser
-- [ ] پیام‌های خطای ساختاریافته
-- [ ] تکمیل کتابخانهٔ استاندارد و ماژول‌ها
-- [ ] تست‌های واحد، یکپارچه و نمونه‌های فارسی/انگلیسی
-- [ ] CI سبز روی نسخه‌های پشتیبانی‌شدهٔ Python
-- [ ] مستندات نصب، استفاده و مهاجرت
-- [ ] آماده‌سازی بستهٔ انتشار و یادداشت‌های انتشار
-
-هیچ موردی تا زمان ادغام کد و گذراندن تست مربوطه، قابلیت تکمیل‌شده محسوب نمی‌شود.
+This is a development build. It is not marked as a stable published release.
