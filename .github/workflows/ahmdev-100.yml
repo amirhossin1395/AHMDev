@@ -28,3 +28,4 @@ jobs:
       - run: python -m pytest
       - run: ahm --version
       - run: ahm run examples/loops.AHMDev
+      - run: ahm run examples/collections.AHMDev
