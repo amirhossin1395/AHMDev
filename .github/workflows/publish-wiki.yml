@@ -1,0 +1,104 @@
+name: Publish AHMDev Wiki
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (for example 1.9.1)"
+        required: true
+        type: string
+      tag:
+        description: "Existing Git tag (for example v1.9.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-ahmdev-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout documentation source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare release metadata
+        id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+        run: |
+          if [ -n "$RELEASE_TAG" ]; then
+            TAG="$RELEASE_TAG"
+            VERSION="${TAG#v}"
+            PUBLISHED_AT="$RELEASE_DATE"
+          else
+            TAG="$INPUT_TAG"
+            VERSION="$INPUT_VERSION"
+            PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "published_at=$PUBLISHED_AT" >> "$GITHUB_OUTPUT"
+
+      - name: Validate wiki publishing credential
+        env:
+          WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+        run: |
+          if [ -z "$WIKI_TOKEN" ]; then
+            echo "::error::Add a repository Actions secret named WIKI_TOKEN with permission to write to the AHMDev wiki repository."
+            exit 1
+          fi
+
+      - name: Publish pages to GitHub Wiki
+        env:
+          WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          PUBLISHED_AT: ${{ steps.meta.outputs.published_at }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          WIKI_URL="https://x-access-token:${WIKI_TOKEN}@github.com/${REPOSITORY}.wiki.git"
+          git clone "$WIKI_URL" wiki-repo
+          cp wiki/*.md wiki-repo/
+          rm -f wiki-repo/Version-Template.md
+
+          VERSION_PAGE="Version-${VERSION}.md"
+          sed \
+            -e "s/{{VERSION}}/${VERSION}/g" \
+            -e "s/{{TAG}}/${TAG}/g" \
+            -e "s/{{PUBLISHED_AT}}/${PUBLISHED_AT}/g" \
+            wiki/Version-Template.md > "wiki-repo/${VERSION_PAGE}"
+
+          if ! grep -Fq "## ${VERSION}" wiki-repo/Releases.md; then
+            {
+              printf '\n## %s\n\n' "$VERSION"
+              printf -- '- Tag: `%s`\n' "$TAG"
+              printf -- '- [یادداشت انتشار](https://github.com/%s/releases/tag/%s)\n' "$REPOSITORY" "$TAG"
+              printf -- '- [صفحهٔ نسخه](%s)\n' "$VERSION_PAGE"
+            } >> wiki-repo/Releases.md
+          fi
+
+          cd wiki-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "Wiki is already up to date."
+          else
+            git commit -m "docs(wiki): publish AHMDev ${VERSION}"
+            git push origin master || git push origin main
+          fi
