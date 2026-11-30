@@ -48,6 +48,16 @@ class Interpreter:
             "pop": self.array_pop,
             "remove": self.array_remove,
             "contains": lambda container, item: item in container,
+            "sum": sum, "min": min, "max": max, "abs": abs,
+            "round": round, "sorted": sorted,
+            "طول": lambda x: len(x), "رشته": self.stringify,
+            "عددصحیح": lambda x: int(x), "عدداعشاری": lambda x: float(x),
+            "نوع": self.type_name, "بازه": self.safe_range,
+            "ورودی": lambda prompt="": self.input_fn(str(prompt)),
+            "کلیدها": self.dictionary_keys, "مقدارها": self.dictionary_values,
+            "دارد": self.dictionary_has, "افزودن": self.array_push,
+            "حذف_آخر": self.array_pop, "حذف": self.array_remove,
+            "جمع": sum, "کمینه": min, "بیشینه": max, "قدر_مطلق": abs,
         }
 
     def safe_range(self, *args):
@@ -146,10 +156,12 @@ class Interpreter:
                 if isinstance(container, list) and isinstance(index, int):
                     container[index] = value
                 elif isinstance(container, dict):
+                    if index not in container and len(container) >= self.MAX_COLLECTION_SIZE:
+                        raise ValueError("ظرفیت دیکشنری تکمیل شده است")
                     container[index] = value
                 else:
                     raise TypeError("فقط آرایه و دیکشنری قابل تغییر با اندیس هستند")
-            except (TypeError, IndexError, KeyError) as error:
+            except (TypeError, IndexError, KeyError, ValueError) as error:
                 raise AHMDevRuntimeError(f"انتساب به اندیس نامعتبر است: {error}",
                                          node.token.line, node.token.column) from error
         elif kind == "print":
@@ -177,9 +189,9 @@ class Interpreter:
         elif kind == "for":
             name, iterable_node, body = values
             iterable = self.evaluate(iterable_node, env)
-            if not isinstance(iterable, (list, tuple, str, range)):
+            if not isinstance(iterable, (list, tuple, str, range, dict)):
                 raise AHMDevRuntimeError(
-                    "مقدار سمت راست for باید آرایه، رشته یا بازه باشد",
+                    "مقدار سمت راست for باید آرایه، دیکشنری، رشته یا بازه باشد",
                     node.token.line, node.token.column)
             if len(iterable) > self.MAX_COLLECTION_SIZE:
                 raise AHMDevRuntimeError("تعداد عناصر حلقه بیش از حد مجاز است",
