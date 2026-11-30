@@ -1,0 +1,30 @@
+name: AHMDev 1.9.1 tests
+
+on:
+  push:
+    paths:
+      - "1.9.1/**"
+      - ".github/workflows/ahmdev-191.yml"
+  pull_request:
+    paths:
+      - "1.9.1/**"
+      - ".github/workflows/ahmdev-191.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install AHMDev 1.9.1
+        working-directory: 1.9.1
+        run: python -m pip install -e ".[dev]"
+      - name: Run compatibility and standard-library tests
+        working-directory: 1.9.1
+        run: python -m pytest -q
