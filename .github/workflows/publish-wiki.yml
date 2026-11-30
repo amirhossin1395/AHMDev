@@ -79,12 +79,20 @@ jobs:
           cp wiki/*.md wiki-repo/
           rm -f wiki-repo/Version-Template.md
 
-          VERSION_PAGE="Version-${VERSION}.md"
-          sed \
-            -e "s/{{VERSION}}/${VERSION}/g" \
-            -e "s/{{TAG}}/${TAG}/g" \
-            -e "s/{{PUBLISHED_AT}}/${PUBLISHED_AT}/g" \
-            wiki/Version-Template.md > "wiki-repo/${VERSION_PAGE}"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          template = Path("wiki/Version-Template.md").read_text(encoding="utf-8")
+          values = {
+              "{{VERSION}}": os.environ["VERSION"],
+              "{{TAG}}": os.environ["TAG"],
+              "{{PUBLISHED_AT}}": os.environ.get("PUBLISHED_AT", ""),
+              "{{RELEASE_NOTES}}": os.environ.get("RELEASE_BODY", "").strip() or "برای این انتشار متن یادداشت انتشار ثبت نشده است.",
+          }
+          for key, value in values.items():
+              template = template.replace(key, value)
+          Path("wiki-repo", os.environ["VERSION_PAGE"]).write_text(template, encoding="utf-8")
+          PY
 
           if ! grep -Fq "## ${VERSION}" wiki-repo/Releases.md; then
             {
