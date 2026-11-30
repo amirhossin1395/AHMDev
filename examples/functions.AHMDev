@@ -1,0 +1,10 @@
+fn square(number) {
+    return number * number
+}
+
+fn مربع(عدد) {
+    return عدد * عدد
+}
+
+print square(12)
+print مربع(12)
