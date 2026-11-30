@@ -1,28 +1,42 @@
 # AHMDev 1.00
 
-این پوشه فضای کاری نسخهٔ 1.00 است. هر نسخهٔ پایدار یا آزمایشی آینده باید پوشه‌ای مستقل با نام دقیق شمارهٔ خودش در ریشهٔ مخزن داشته باشد؛ برای نمونه `1.01/` و `1.10/`.
+**Status: development build, not yet a stable release.**
 
-## وضعیت
+AHMDev 1.00 is an independently packaged interpreter snapshot. It supports Persian and English syntax and introduces bounded `for` iteration with `break` and `continue`.
 
-**در حال توسعه، منتشرنشده**
+## Requirements
+- Python 3.10 or newer
+- No third-party runtime dependencies
 
-نسخهٔ اجرایی فعلی مخزن همچنان 0.2.0 است. این پوشه به‌تنهایی به معنی انتشار یا تکمیل نسخهٔ 1.00 نیست. نسخهٔ 1.00 زمانی پایدار اعلام می‌شود که معیارهای پذیرش آن در نقشهٔ راه، پیاده‌سازی و در CI آزمایش شده باشند.
+## Install and test
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+```
 
-## هدف نسخهٔ 1.00
+## Run
+```bash
+ahm --version
+ahm run examples/loops.AHMDev
+ahm check examples/loops.AHMDev
+ahm repl
+```
 
-- تثبیت دستور زبان و رفتارهای اصلی زبان
-- تشخیص خطاهای نحوی و معنایی با پیام‌های دقیق
-- پشتیبانی قابل اتکا از شناسه‌ها و کلیدواژه‌های فارسی و انگلیسی
-- ماژول‌ها و کتابخانهٔ استاندارد پایه
-- ابزار خط فرمان و تست‌های جامع
-- مستندات کامل و مثال‌های قابل اجرا
-- بسته‌بندی و انتشار قابل بازتولید
+## Loop syntax
+```ahm
+for item in [10, 20, 30] {
+    print item
+}
 
-قابلیت کامپایل Native، self-hosting و ساخت کرنل فقط پس از پیاده‌سازی و آزمون واقعی قابل اعلام هستند و نباید به‌عنوان قابلیت موجود 1.00 معرفی شوند.
+برای عدد در range(5) {
+    اگر عدد == 3 {
+        ادامه
+    }
+    چاپ عدد
+}
+```
 
-## فایل‌های نسخه
+`for` accepts arrays, tuples, strings, and ranges. Iterations are capped at 100,000 elements. `break` and `continue` are valid only inside loops.
 
-- `CHANGELOG.md`: تغییرات ثبت‌شده برای این نسخه
-- کد اجرایی اصلی تا زمان تثبیت ساختار نسخه‌ها در `../src/ahmdev/` نگهداری می‌شود.
-- نقشهٔ راه: `../docs/ROADMAP.md`
-- معماری: `../docs/TECHNICAL_ARCHITECTURE.md`
+## Scope of this build
+This is an interpreter development build, not a native compiler. Native code generation, LLVM integration, self-hosting, kernel compilation, and driver development are not implemented. The stable 1.00 release gate remains open until the complete conformance suite and release checks pass.
