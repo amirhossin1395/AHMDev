@@ -1,0 +1,61 @@
+name: Package and publish VS Code extension
+
+on:
+  push:
+    tags:
+      - "vscode-v*"
+  workflow_dispatch:
+    inputs:
+      publish_marketplace:
+        description: Publish to Visual Studio Marketplace (requires publisher and Trusted Publishing setup)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and package VSIX
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate extension JSON
+        working-directory: editors/vscode
+        run: |
+          node -e "for (const f of ['package.json','language-configuration.json','syntaxes/ahmdev.tmLanguage.json','snippets/ahmdev.json']) JSON.parse(require('fs').readFileSync(f, 'utf8'))"
+      - name: Package extension
+        working-directory: editors/vscode
+        run: npx --yes @vscode/vsce package --out ahmdev-language.vsix
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahmdev-vscode-extension
+          path: editors/vscode/ahmdev-language.vsix
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish to Visual Studio Marketplace
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_marketplace == true
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish with Marketplace Trusted Publishing (OIDC)
+        working-directory: editors/vscode
+        run: npx --yes @vscode/vsce publish --oidc
