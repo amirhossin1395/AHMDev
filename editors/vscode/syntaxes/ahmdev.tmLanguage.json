@@ -37,10 +37,16 @@
       "match": "(?<![\\p{L}\\p{N}_])\\d+(\\.\\d+)?"
     },
     "function-declarations": {
-      "patterns": [{
-        "name": "entity.name.function.ahmdev",
-        "match": "(?<=(fn|تابع) )[\\p{L}_][\\p{L}\\p{N}_]*"
-      }]
+      "patterns": [
+        {
+          "name": "entity.name.function.ahmdev",
+          "match": "(?<=fn )[\\p{L}_][\\p{L}\\p{N}_]*"
+        },
+        {
+          "name": "entity.name.function.ahmdev",
+          "match": "(?<=تابع )[\\p{L}_][\\p{L}\\p{N}_]*"
+        }
+      ]
     },
     "builtins": {
       "name": "support.function.builtin.ahmdev",
