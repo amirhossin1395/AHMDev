@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: 1.00
+        working-directory: "1.00"
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
