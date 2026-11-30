@@ -2,6 +2,10 @@ name: Package and publish VS Code extension
 
 on:
   push:
+    branches: [main]
+    paths:
+      - "editors/vscode/**"
+      - ".github/workflows/vscode-extension.yml"
     tags:
       - "vscode-v*"
   workflow_dispatch:
