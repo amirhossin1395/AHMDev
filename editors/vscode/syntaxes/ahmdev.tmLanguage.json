@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AHMDev",
+  "scopeName": "source.ahmdev",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#functions" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.ahmdev",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.ahmdev",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.ahmdev",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "keywords": {
+      "name": "keyword.control.ahmdev",
+      "match": "\\b(let|بگذار|متغیر|fn|تابع|if|اگر|else|وگرنه|while|تاوقتی|تا_وقتی|for|برای|in|در|return|بازگردان|برگردان|break|بشکن|continue|ادامه|print|چاپ|and|و|or|یا|not|نه)\\b"
+    },
+    "constants": {
+      "name": "constant.language.ahmdev",
+      "match": "\\b(true|false|null|درست|نادرست|تهی)\\b"
+    },
+    "numbers": {
+      "name": "constant.numeric.ahmdev",
+      "match": "(?<![\\w])\\d+(\\.\\d+)?"
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.ahmdev",
+          "match": "(?<=\\bfn\\s)[\\p{L}_][\\p{L}\\p{N}_]*|(?<=\\bتابع\\s)[\\p{L}_][\\p{L}\\p{N}_]*"
+        },
+        {
+          "name": "support.function.builtin.ahmdev",
+          "match": "\\b(len|str|int|float|type|range|input|keys|values|has|push|append|pop|remove|contains|sum|min|max|abs|round|sorted|طول|رشته|عددصحیح|عدداعشاری|نوع|بازه|ورودی|کلیدها|مقدارها|دارد|افزودن|حذف_آخر|حذف|جمع|کمینه|بیشینه|قدر_مطلق)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.ahmdev",
+      "match": "==|!=|<=|>=|[+*/%<>=-]"
+    },
+    "punctuation": {
+      "name": "punctuation.ahmdev",
+      "match": "[{}\\[\\](),:]"
+    }
+  }
+}
