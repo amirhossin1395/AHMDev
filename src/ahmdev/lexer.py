@@ -1,4 +1,4 @@
-"""Tokenizer. Keywords/operators are English; identifiers and strings accept Unicode."""
+"""Tokenizer with Persian and English keyword aliases."""
 from dataclasses import dataclass
 from .errors import AHMDevSyntaxError
 
@@ -10,9 +10,19 @@ class Token:
     column: int
 
 KEYWORDS = {
-    "let":"LET", "fn":"FN", "if":"IF", "else":"ELSE", "while":"WHILE",
-    "return":"RETURN", "true":"TRUE", "false":"FALSE", "null":"NULL",
-    "and":"AND", "or":"OR", "not":"NOT", "print":"PRINT",
+    "let":"LET", "بگذار":"LET", "متغیر":"LET",
+    "fn":"FN", "تابع":"FN",
+    "if":"IF", "اگر":"IF",
+    "else":"ELSE", "وگرنه":"ELSE",
+    "while":"WHILE", "تاوقتی":"WHILE", "تا_وقتی":"WHILE",
+    "return":"RETURN", "بازگردان":"RETURN", "برگردان":"RETURN",
+    "true":"TRUE", "درست":"TRUE",
+    "false":"FALSE", "نادرست":"FALSE",
+    "null":"NULL", "تهی":"NULL",
+    "and":"AND", "و":"AND",
+    "or":"OR", "یا":"OR",
+    "not":"NOT", "نه":"NOT",
+    "print":"PRINT", "چاپ":"PRINT",
 }
 TWO_CHAR = {"==", "!=", "<=", ">="}
 ONE_CHAR = set("+-*/%(){}[],=<>")
