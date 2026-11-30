@@ -3,7 +3,7 @@
   "displayName": "AHMDev Language Support",
   "description": "Persian and English language support for AHMDev .AHMDev source files: syntax highlighting, snippets, brackets and comments.",
   "version": "1.0.2",
-  "publisher": "ahmdev",
+  "publisher": "ahm",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Programming Languages", "Snippets"],
