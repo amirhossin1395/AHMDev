@@ -38,6 +38,7 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_DATE: ${{ github.event.release.published_at }}
+          RELEASE_BODY: ${{ github.event.release.body }}
         run: |
           if [ -n "$RELEASE_TAG" ]; then
             TAG="$RELEASE_TAG"
@@ -66,7 +67,9 @@ jobs:
           WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
           VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_PAGE: Version-${{ steps.meta.outputs.version }}.md
           PUBLISHED_AT: ${{ steps.meta.outputs.published_at }}
+          RELEASE_BODY: ${{ github.event.release.body }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
