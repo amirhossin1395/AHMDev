@@ -4,6 +4,10 @@
 
 **AHMDev 0.2.0** includes a working, installable interpreter. This release is the foundation of the language, not a claim that the language is complete or production-ready. See the documentation and roadmap for the current implementation status.
 
+## AHMDev 1.00 development preview
+
+The independent [1.00 development interpreter](1.00/) is now at package version 1.0.1. It adds arrays and dictionaries with indexed access, Persian/English standard-library helpers, expanded collection operations, Persian and English language references, and initial VS Code syntax support. Its 36-test suite passes on Python 3.10 through 3.13. It remains a development build, not a stable release. See [the 1.00 release notes](releases/1.00.md).
+
 ## Persian and English in the same language
 
 AHMDev supports both keyword styles:
