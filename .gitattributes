@@ -1,0 +1,3 @@
+# AHMDev source language classification.
+# Separate language-bar recognition depends on upstream GitHub Linguist support.
+*.AHMDev linguist-language=AHMDev linguist-detectable
