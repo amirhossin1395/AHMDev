@@ -5,6 +5,7 @@ from pathlib import Path
 
 from . import __version__
 from .errors import AHMDevError
+from .go_bridge import GoRuntimeError, GoRuntimeUnavailable, go_call
 from .native import (
     NativeEvaluationError,
     NativeRuntimeUnavailable,
@@ -34,6 +35,9 @@ def main(argv=None):
     commands.add_parser("native-info", help="Show optional native engine status")
     native_cmd = commands.add_parser("native-eval", help="Evaluate a numeric expression with C++")
     native_cmd.add_argument("expression")
+    go_cmd = commands.add_parser("go-call", help="Call an explicit operation in the optional Go runtime")
+    go_cmd.add_argument("operation")
+    go_cmd.add_argument("value", nargs="?")
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
@@ -49,6 +53,13 @@ def main(argv=None):
                 return 2
         elif args.command == "native-eval":
             print(evaluate_expression(args.expression))
+        elif args.command == "go-call":
+            if args.operation == "version":
+                print(go_call("version"))
+            elif args.operation in ("sha256", "parse_int"):
+                print(go_call(args.operation, value=args.value or ""))
+            else:
+                raise AHMDevError("برای عملیات Go غیررشته‌ای از API زبان استفاده کنید")
         else:
             print(f"AHMDev {__version__} | exit برای خروج")
             vm = Interpreter()
@@ -66,7 +77,7 @@ def main(argv=None):
                     except AHMDevError as error:
                         print(f"خطا / Error: {error}", file=sys.stderr)
         return 0
-    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, OSError, UnicodeError) as error:
+    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, GoRuntimeError, GoRuntimeUnavailable, OSError, UnicodeError) as error:
         print(f"خطا / Error: {error}", file=sys.stderr)
         return 1
 
