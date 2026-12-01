@@ -112,6 +112,25 @@ class Parser:
         if self.accept("RETURN"):
             value = None if self.current.kind in ("}", "EOF") else self.expression()
             return Node("return", (value,), t)
+        if self.accept("THROW"):
+            return Node("throw", (self.expression(),), t)
+        if self.accept("IMPORT"):
+            path = self.expect("STRING", "مسیر ماژول باید رشته باشد")
+            return Node("import", (path.value,), t)
+        if self.accept("TRY"):
+            body = self.block()
+            catch_name = None
+            catch_body = None
+            finally_body = None
+            if self.accept("CATCH"):
+                if self.current.kind == "IDENT":
+                    catch_name = self.take().value
+                catch_body = self.block()
+            if self.accept("FINALLY"):
+                finally_body = self.block()
+            if catch_body is None and finally_body is None:
+                raise AHMDevSyntaxError("try باید catch یا finally داشته باشد", t.line, t.column)
+            return Node("try", (body, catch_name, catch_body, finally_body), t)
         if self.accept("PRINT"):
             return Node("print", (self.expression(),), t)
 
