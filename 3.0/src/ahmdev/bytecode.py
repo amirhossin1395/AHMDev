@@ -53,6 +53,12 @@ class Compiler:
             instruction["arg"] = target
 
     def compile(self, source, name="<main>"):
+        if not isinstance(source, str) or len(source) > 1_000_000:
+            raise BytecodeError("کد منبع باید رشته و حداکثر یک میلیون نویسه باشد")
+        from .typechecker import check_source
+        diagnostics = check_source(source)
+        if diagnostics:
+            raise BytecodeError("خطای تحلیل ایستای نوع‌ها: " + "; ".join(map(str, diagnostics)))
         tree = parse(source)
         self.code = Code(name, [], [])
         self._block(tree)
@@ -112,7 +118,7 @@ class Compiler:
             for jump in loop["breaks"]: self.patch(jump, end)
             self.loops.pop()
         elif kind == "repeat":
-            counter = f"__ahm_repeat_{len(self.code.instructions)}"
+            counter = f"\u0000ahm_repeat_{len(self.code.instructions)}"
             self._expression(v[0]); self.emit("CHECK_COUNT", node=node); self.emit("STORE", counter, node)
             start = len(self.code.instructions)
             self.emit("LOAD", counter, node); self.emit("CONST", 0, node); self.emit("COMPARE", ">", node)
@@ -134,7 +140,7 @@ class Compiler:
             for jump in loop["breaks"]: self.patch(jump, end)
             self.loops.pop()
         elif kind == "for":
-            iterator = f"__ahm_iter_{len(self.code.instructions)}"
+            iterator = f"\u0000ahm_iter_{len(self.code.instructions)}"
             self._expression(v[1]); self.emit("GET_ITER", node=node); self.emit("STORE", iterator, node)
             start = len(self.code.instructions)
             next_jump = self.emit("FOR_NEXT", {"name": iterator, "target": None}, node)
@@ -225,7 +231,7 @@ def load_bytecode(path):
         raise BytecodeError("فایل bytecode بیش از حد بزرگ است")
     try:
         payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeError, json.JSONDecodeError) as error:
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as error:
         raise BytecodeError(f"فایل bytecode خراب است: {error}") from error
     if not isinstance(payload, dict) or payload.get("format") != FORMAT or payload.get("version") != BYTECODE_VERSION:
         raise BytecodeError("فرمت یا نسخهٔ bytecode پشتیبانی نمی‌شود")
