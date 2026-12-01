@@ -306,9 +306,9 @@ def test_import_is_local_and_runs_module():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "lib.AHMDev").write_text('fn triple(x) { return x * 3 }\n', encoding="utf-8")
-        main = root / "main.AHMDev"
-        main.write_text('import "lib.AHMDev"\nprint triple(7)\n', encoding="utf-8")
+        (root / "lib.ahmdev").write_text('fn triple(x) { return x * 3 }\n', encoding="utf-8")
+        main = root / "main.ahmdev"
+        main.write_text('import "lib.ahmdev"\nprint triple(7)\n', encoding="utf-8")
         output = []
         Interpreter(output=output.append).run_file(main)
         assert output == ["21"]
@@ -319,9 +319,9 @@ def test_import_cannot_escape_program_directory():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        outside = root.parent / "outside.AHMDev"
+        outside = root.parent / "outside.ahmdev"
         outside.write_text('print "no"\n', encoding="utf-8")
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(f'import "{outside.as_posix()}"\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
@@ -437,7 +437,7 @@ def test_parent_instance_is_rejected_by_child_type_annotation():
 def test_object_model_example_runs_end_to_end():
     from pathlib import Path
     output = []
-    example = Path(__file__).parent.parent / "examples" / "object_model.AHMDev"
+    example = Path(__file__).parent.parent / "examples" / "object_model.ahmdev"
     Interpreter(output=output.append).run_file(example)
     assert output == ["Woof: Rex", "instance"]
 
@@ -448,12 +448,12 @@ def test_namespaced_module_import_keeps_exports_under_alias():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "mathlib.AHMDev").write_text(
+        (root / "mathlib.ahmdev").write_text(
             "let hidden = 99\nfn square(x) { return x * x }\n", encoding="utf-8"
         )
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(
-            'import "mathlib.AHMDev" as mathlib\n'
+            'import "mathlib.ahmdev" as mathlib\n'
             'print mathlib.square(9)\n'
             'print type(mathlib)\n',
             encoding="utf-8",
@@ -471,12 +471,12 @@ def test_persian_module_alias_keyword():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "tools.AHMDev").write_text(
+        (root / "tools.ahmdev").write_text(
             "تابع دوبرابر(x) { بازگردان x * 2 }\n", encoding="utf-8"
         )
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(
-            'وارد "tools.AHMDev" به_عنوان ابزار\nچاپ ابزار.دوبرابر(12)\n',
+            'وارد "tools.ahmdev" به_عنوان ابزار\nچاپ ابزار.دوبرابر(12)\n',
             encoding="utf-8",
         )
         output = []
@@ -489,13 +489,13 @@ def test_namespaced_module_is_cached_and_runs_once():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "counter.AHMDev").write_text(
+        (root / "counter.ahmdev").write_text(
             'چاپ "loaded"\nتابع value() { بازگردان 7 }\n', encoding="utf-8"
         )
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(
-            'import "counter.AHMDev" as first\n'
-            'import "counter.AHMDev" as second\n'
+            'import "counter.ahmdev" as first\n'
+            'import "counter.ahmdev" as second\n'
             'چاپ first.value() + second.value()\n',
             encoding="utf-8",
         )
@@ -509,9 +509,9 @@ def test_module_alias_collision_is_rejected():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "lib.AHMDev").write_text("fn value() { return 1 }\n", encoding="utf-8")
-        main = root / "main.AHMDev"
-        main.write_text('let lib = 1\nimport "lib.AHMDev" as lib\n', encoding="utf-8")
+        (root / "lib.ahmdev").write_text("fn value() { return 1 }\n", encoding="utf-8")
+        main = root / "main.ahmdev"
+        main.write_text('let lib = 1\nimport "lib.ahmdev" as lib\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
 
@@ -524,12 +524,12 @@ def test_nested_module_import_cannot_escape_original_project_root():
         root = base / "project"
         sub = root / "sub"
         sub.mkdir(parents=True)
-        (base / "outside.AHMDev").write_text('print "escaped"\n', encoding="utf-8")
-        (sub / "inner.AHMDev").write_text(
-            'import "../../outside.AHMDev" as outside\n', encoding="utf-8"
+        (base / "outside.ahmdev").write_text('print "escaped"\n', encoding="utf-8")
+        (sub / "inner.ahmdev").write_text(
+            'import "../../outside.ahmdev" as outside\n', encoding="utf-8"
         )
-        main = root / "main.AHMDev"
-        main.write_text('import "sub/inner.AHMDev" as inner\n', encoding="utf-8")
+        main = root / "main.ahmdev"
+        main.write_text('import "sub/inner.ahmdev" as inner\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
 
@@ -542,17 +542,17 @@ def test_nested_namespaced_imports_resolve_from_importing_module():
         root = Path(tmp)
         sub = root / "sub"
         sub.mkdir()
-        (sub / "math.AHMDev").write_text(
+        (sub / "math.ahmdev").write_text(
             "fn double(x) { return x * 2 }\n", encoding="utf-8"
         )
-        (sub / "tools.AHMDev").write_text(
-            'import "math.AHMDev" as math\n'
+        (sub / "tools.ahmdev").write_text(
+            'import "math.ahmdev" as math\n'
             "fn quadruple(x) { return math.double(math.double(x)) }\n",
             encoding="utf-8",
         )
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(
-            'import "sub/tools.AHMDev" as tools\n'
+            'import "sub/tools.ahmdev" as tools\n'
             "print tools.quadruple(5)\n",
             encoding="utf-8",
         )
@@ -567,18 +567,18 @@ def test_circular_namespaced_imports_are_rejected():
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "first.AHMDev").write_text(
-            'import "second.AHMDev" as second\n'
+        (root / "first.ahmdev").write_text(
+            'import "second.ahmdev" as second\n'
             "fn first_value() { return 1 }\n",
             encoding="utf-8",
         )
-        (root / "second.AHMDev").write_text(
-            'import "first.AHMDev" as first\n'
+        (root / "second.ahmdev").write_text(
+            'import "first.ahmdev" as first\n'
             "fn second_value() { return 2 }\n",
             encoding="utf-8",
         )
-        main = root / "main.AHMDev"
-        main.write_text('import "first.AHMDev" as first\n', encoding="utf-8")
+        main = root / "main.ahmdev"
+        main.write_text('import "first.ahmdev" as first\n', encoding="utf-8")
         with pytest.raises(AHMDevError, match="چرخهٔ import"):
             Interpreter(output=lambda _: None).run_file(main)
 
@@ -589,14 +589,14 @@ def test_namespaced_module_functions_keep_private_module_scope():
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "config.AHMDev").write_text(
+        (root / "config.ahmdev").write_text(
             "let private_value = 40\n"
             "fn read_value() { return private_value + 2 }\n",
             encoding="utf-8",
         )
-        main = root / "main.AHMDev"
+        main = root / "main.ahmdev"
         main.write_text(
-            'import "config.AHMDev" as config\n'
+            'import "config.ahmdev" as config\n'
             "print config.read_value()\n",
             encoding="utf-8",
         )
