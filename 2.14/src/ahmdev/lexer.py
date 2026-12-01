@@ -38,8 +38,9 @@ KEYWORDS = {
     "class": "CLASS", "کلاس": "CLASS",
     "struct": "STRUCT", "ساختار": "STRUCT",
     "this": "THIS", "این": "THIS",
+    "extends": "EXTENDS", "ارث_ببر": "EXTENDS",
 }
-TWO_CHAR = {"==", "!=", "<=", ">=", "//", "**"}
+TWO_CHAR = {"==", "!=", "<=", ">=", "//", "**", "->"}
 ONE_CHAR = set("+-*/%(){}[],=:<>.")
 
 class Lexer:

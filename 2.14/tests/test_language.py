@@ -377,3 +377,42 @@ def test_constructor_argument_count_is_checked():
 def test_class_method_argument_count_is_checked():
     with pytest.raises(AHMDevError):
         execute("class One { fn run(x) {} }\nlet item = One()\nitem.run()")
+
+
+# Runtime-checked type annotations and single inheritance.
+def test_typed_variables_and_function_signatures():
+    source = "let age: number = 12\nfn add(a: number, b: number) -> number { return a + b }\nprint add(age, 8)"
+    assert execute(source) == ["20"]
+
+def test_persian_type_annotation_aliases():
+    assert execute("بگذار نام: رشته = \"آهم\"\nتابع اندازه(متن: رشته) -> عدد { بازگردان طول(متن) }\nچاپ اندازه(نام)") == ["3"]
+
+def test_type_annotation_rejects_wrong_variable_value():
+    with pytest.raises(AHMDevError):
+        execute("let count: number = \"many\"")
+
+def test_type_annotation_rejects_wrong_parameter_and_return_values():
+    with pytest.raises(AHMDevError):
+        execute("fn twice(value: number) -> number { return value * 2 }\nprint twice(\"x\")")
+    with pytest.raises(AHMDevError):
+        execute("fn wrong() -> number { return \"x\" }\nwrong()")
+
+def test_inheritance_uses_parent_methods_and_child_override():
+    source = (
+        "class Animal { fn speak() { return \"sound\" } }\n"
+        "class Dog extends Animal { fn speak() { return \"woof\" } fn kind() { return \"dog\" } }\n"
+        "let dog = Dog()\n"
+        "print dog.speak()\n"
+        "print dog.kind()"
+    )
+    assert execute(source) == ["woof", "dog"]
+
+def test_inherited_constructor_initializes_child_instance():
+    source = "class Base { fn init(value) { this.value = value } }\nclass Child extends Base {}\nlet child = Child(9)\nprint child.value"
+    assert execute(source) == ["9"]
+
+def test_inheritance_rejects_unknown_base_and_struct_base():
+    with pytest.raises(AHMDevError):
+        execute("class Child extends Missing {}")
+    with pytest.raises(AHMDevError):
+        execute("struct Data {}\nclass Child extends Data {}")

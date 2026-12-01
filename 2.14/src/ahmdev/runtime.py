@@ -11,12 +11,20 @@ class Function:
     params: list
     body: Node
     closure: dict
+    param_types: dict
+    return_type: str | None = None
 
 @dataclass
 class ClassValue:
     name: str
     methods: dict
     is_struct: bool = False
+    base: object = None
+
+    def find_method(self, name):
+        if name in self.methods:
+            return self.methods[name]
+        return self.base.find_method(name) if self.base is not None else None
 
 @dataclass
 class Instance:
@@ -229,7 +237,10 @@ class Interpreter:
             for statement in values[0]:
                 self.execute(statement, env)
         elif kind == "let":
-            env[values[0]] = self.evaluate(values[1], env)
+            value = self.evaluate(values[1], env)
+            if len(values) > 2 and values[2] is not None:
+                self.ensure_type(value, values[2], env, node)
+            env[values[0]] = value
         elif kind == "assign":
             name = values[0]
             if name not in env:
@@ -264,16 +275,23 @@ class Interpreter:
         elif kind == "expr":
             self.evaluate(values[0], env)
         elif kind == "fn":
-            env[values[0]] = Function(values[1], values[2], env)
+            env[values[0]] = Function(values[1], values[2], env, values[3], values[4])
         elif kind == "class":
-            name, declarations, is_struct = values
+            name, base_name, declarations, is_struct = values
+            base = env.get(base_name) if base_name is not None else None
+            if base_name is not None and not isinstance(base, ClassValue):
+                raise AHMDevRuntimeError(f"کلاس پایه تعریف نشده یا کلاس نیست: {base_name}", node.token.line, node.token.column)
+            if is_struct and base is not None:
+                raise AHMDevRuntimeError("ساختارها در این نسخه از کلاس ارث‌بری نمی‌کنند", node.token.line, node.token.column)
+            if base is not None and base.is_struct:
+                raise AHMDevRuntimeError("کلاس نمی‌تواند از ساختار ارث‌بری کند", node.token.line, node.token.column)
             methods = {}
             for declaration in declarations:
-                method_name, params, body = declaration.values
+                method_name, params, body, param_types, return_type = declaration.values
                 if method_name in methods:
                     raise AHMDevRuntimeError(f"متد تکراری در {name}: {method_name}", node.token.line, node.token.column)
-                methods[method_name] = Function(params, body, env)
-            env[name] = ClassValue(name, methods, is_struct)
+                methods[method_name] = Function(params, body, env, param_types, return_type)
+            env[name] = ClassValue(name, methods, is_struct, base)
         elif kind == "if":
             branch = values[1] if self.truth(self.evaluate(values[0], env)) else values[2]
             if branch:
@@ -392,6 +410,51 @@ class Interpreter:
             result = None if values[0] is None else self.evaluate(values[0], env)
             raise ReturnSignal(result)
 
+    def matches_type(self, value, type_name, env):
+        aliases = {
+            "عدد": "number", "عددصحیح": "int", "صحیح": "int",
+            "اعشاری": "float", "رشته": "string", "متن": "string",
+            "بولی": "boolean", "آرایه": "array", "دیکشنری": "dictionary",
+            "هیچ": "void", "هر": "any",
+        }
+        expected = aliases.get(type_name, type_name).lower()
+        if expected in ("any", "object"):
+            return True
+        if expected == "number":
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+        if expected == "int":
+            return isinstance(value, int) and not isinstance(value, bool)
+        if expected == "float":
+            return isinstance(value, float)
+        if expected in ("string", "str"):
+            return isinstance(value, str)
+        if expected in ("boolean", "bool"):
+            return isinstance(value, bool)
+        if expected in ("array", "list"):
+            return isinstance(value, list)
+        if expected in ("dictionary", "dict"):
+            return isinstance(value, dict)
+        if expected in ("void", "null"):
+            return value is None
+        if expected == "function":
+            return isinstance(value, (Function, BoundMethod))
+        if expected == "class":
+            return isinstance(value, ClassValue)
+        expected_class = env.get(type_name)
+        if isinstance(expected_class, ClassValue) and isinstance(value, Instance):
+            current = value.klass
+            while current is not None:
+                if current is expected_class:
+                    return True
+                current = current.base
+        return False
+
+    def ensure_type(self, value, type_name, env, node):
+        if not self.matches_type(value, type_name, env):
+            raise AHMDevRuntimeError(
+                f"نوع ناسازگار: مقدار با نوع اعلام‌شدهٔ {type_name} سازگار نیست",
+                node.token.line, node.token.column)
+
     def invoke_function(self, function, args, node, receiver=None):
         if len(args) != len(function.params):
             raise AHMDevRuntimeError("تعداد آرگومان‌های تابع نادرست است", node.token.line, node.token.column)
@@ -401,6 +464,8 @@ class Interpreter:
         if receiver is not None:
             local["this"] = receiver
         local.update(zip(function.params, args))
+        for parameter, annotation in function.param_types.items():
+            self.ensure_type(local[parameter], annotation, local, node)
         self.depth += 1
         saved_loop_depth = self.loop_depth
         self.loop_depth = 0
@@ -408,7 +473,11 @@ class Interpreter:
             try:
                 self.execute(function.body, local)
             except ReturnSignal as signal:
+                if function.return_type is not None:
+                    self.ensure_type(signal.value, function.return_type, local, node)
                 return signal.value
+            if function.return_type is not None:
+                self.ensure_type(None, function.return_type, local, node)
             return None
         finally:
             self.loop_depth = saved_loop_depth
@@ -465,8 +534,9 @@ class Interpreter:
                 raise AHMDevRuntimeError("ویژگی فقط روی نمونهٔ کلاس یا ساختار قابل خواندن است", node.token.line, node.token.column)
             if name in target.fields:
                 return target.fields[name]
-            if name in target.klass.methods:
-                return BoundMethod(target.klass.methods[name], target)
+            method = target.klass.find_method(name)
+            if method is not None:
+                return BoundMethod(method, target)
             raise AHMDevRuntimeError(f"ویژگی تعریف نشده: {name}", node.token.line, node.token.column)
         if kind == "unary":
             value = self.evaluate(values[1], env)
@@ -518,7 +588,7 @@ class Interpreter:
             args = [self.evaluate(arg, env) for arg in values[1]]
             if isinstance(callee, ClassValue):
                 instance = Instance(callee, {})
-                initializer = next((callee.methods[key] for key in ("init", "آغاز", "سازنده") if key in callee.methods), None)
+                initializer = next((callee.find_method(key) for key in ("init", "آغاز", "سازنده") if callee.find_method(key) is not None), None)
                 if initializer is None:
                     if args:
                         raise AHMDevRuntimeError("این کلاس سازندهٔ init ندارد و آرگومان نمی‌پذیرد", node.token.line, node.token.column)

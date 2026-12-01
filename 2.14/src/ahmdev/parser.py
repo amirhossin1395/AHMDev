@@ -74,23 +74,35 @@ class Parser:
         t = self.current
         if self.accept("LET"):
             name = self.expect("IDENT", "نام متغیر لازم است")
+            annotation = None
+            if self.accept(":"):
+                annotation = self.expect("IDENT", "نام نوع داده لازم است").value
             self.expect("=", "علامت = لازم است")
-            return Node("let", (name.value, self.expression()), t)
+            return Node("let", (name.value, self.expression(), annotation), t)
         if self.accept("FN"):
             name = self.expect("IDENT", "نام تابع لازم است")
             self.expect("(", "پرانتز باز لازم است")
             params = []
+            param_types = {}
             if self.current.kind != ")":
-                params.append(self.expect("IDENT").value)
-                while self.accept(","):
-                    params.append(self.expect("IDENT").value)
+                while True:
+                    param_name = self.expect("IDENT", "نام پارامتر لازم است").value
+                    params.append(param_name)
+                    if self.accept(":"):
+                        param_types[param_name] = self.expect("IDENT", "نوع پارامتر لازم است").value
+                    if not self.accept(","):
+                        break
             self.expect(")", "پرانتز بسته لازم است")
             if len(params) != len(set(params)):
                 raise AHMDevSyntaxError("پارامتر تکراری است", t.line, t.column)
-            return Node("fn", (name.value, params, self.block()), t)
+            return_type = None
+            if self.accept("->"):
+                return_type = self.expect("IDENT", "نوع خروجی تابع لازم است").value
+            return Node("fn", (name.value, params, self.block(), param_types, return_type), t)
         if self.current.kind in ("CLASS", "STRUCT"):
             declaration = self.take()
             name = self.expect("IDENT", "نام کلاس یا ساختار لازم است")
+            base_name = self.expect("IDENT", "نام کلاس پایه لازم است").value if self.accept("EXTENDS") else None
             self.expect("{", "آکولاد باز کلاس لازم است")
             members = []
             while self.current.kind not in ("}", "EOF"):
@@ -98,7 +110,7 @@ class Parser:
                     raise AHMDevSyntaxError("در این نسخه اعضای کلاس باید با fn تعریف شوند", self.current.line, self.current.column)
                 members.append(self.statement())
             self.expect("}", "آکولاد بستهٔ کلاس لازم است")
-            return Node("class", (name.value, members, declaration.kind == "STRUCT"), declaration)
+            return Node("class", (name.value, base_name, members, declaration.kind == "STRUCT"), declaration)
         if self.accept("IF"):
             return self.if_statement(t)
         if self.accept("WHILE"):
