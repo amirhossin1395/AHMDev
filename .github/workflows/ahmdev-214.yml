@@ -43,7 +43,7 @@ jobs:
         run: cmake -S 2.14/native -B 2.14/native/build -DBUILD_TESTING=ON
       - name: Build native engine
         run: cmake --build 2.14/native/build --config Release
-      - name: Run native C ABI tests
+      - name: Run C11 and C++20 native tests
         run: ctest --test-dir 2.14/native/build -C Release --output-on-failure
       - uses: actions/setup-python@v5
         with:
@@ -71,6 +71,8 @@ jobs:
         run: |
           echo '{"op":"version"}' | ./ahmgo
           echo '{"op":"parallel_sum","values":[1,2,3,4]}' | ./ahmgo
+          echo '{"op":"parallel_map_square","values":[-2,3,4]}' | ./ahmgo
+          echo '{"op":"stats","values":[2,4,6]}' | ./ahmgo
           echo '{"op":"sha256","value":"AHMDev"}' | ./ahmgo
       - uses: actions/setup-python@v5
         with:
@@ -78,7 +80,8 @@ jobs:
       - name: Test Python to Go bridge
         working-directory: 2.14
         env:
-          AHMDEV_GO_BINARY: \${{ github.workspace }}/2.14/go/ahmgo
+          AHMDEV_GO_BINARY: ${{ github.workspace }}/2.14/go/ahmgo
         run: |
           python -m pip install -e ".[dev]"
+          go test ./...
           python -m pytest -q tests/test_go_bridge.py
