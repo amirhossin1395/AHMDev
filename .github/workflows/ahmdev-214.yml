@@ -72,3 +72,13 @@ jobs:
           echo '{"op":"version"}' | ./ahmgo
           echo '{"op":"parallel_sum","values":[1,2,3,4]}' | ./ahmgo
           echo '{"op":"sha256","value":"AHMDev"}' | ./ahmgo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Python to Go bridge
+        working-directory: 2.14
+        env:
+          AHMDEV_GO_BINARY: \${{ github.workspace }}/2.14/go/ahmgo
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest -q tests/test_go_bridge.py
