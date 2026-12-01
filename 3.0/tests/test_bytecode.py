@@ -62,6 +62,6 @@ def test_bytecode_index_assignment():
     assert run('let xs = [1,2]\nxs[0] = 9\nprint xs[0]') == ["9"]
 
 
-def test_bytecode_function_closure_snapshot():
+def test_bytecode_function_reads_current_outer_scope():
     source = 'let base = 5\nfn plus(x) { return x + base }\nbase = 8\nprint plus(2)'
-    assert run(source) == ["13"]
+    assert run(source) == ["10"]
