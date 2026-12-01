@@ -18,6 +18,8 @@ from .formatter import format_source
 from .project import create_project
 from .typechecker import check_source
 from .debugger import Debugger, DebuggerExit
+from .bytecode import compile_source, save_bytecode, load_bytecode
+from .vm import BytecodeVM
 from .runtime import Interpreter
 
 
@@ -32,6 +34,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="ahm", description="AHMDev programming language")
     parser.add_argument("--version", action="version", version=f"AHMDev {__version__}")
     commands = parser.add_subparsers(dest="command")
+    compile_cmd = commands.add_parser("compile", help="Compile source to portable bytecode")
+    compile_cmd.add_argument("file")
+    compile_cmd.add_argument("-o", "--output")
+    bytecode_cmd = commands.add_parser("bytecode-run", help="Execute a compiled .ahmbc file")
+    bytecode_cmd.add_argument("file")
     run_cmd = commands.add_parser("run", help="Run a source file")
     run_cmd.add_argument("file")
     debug_cmd = commands.add_parser("debug", help="Run an interactive statement debugger")
