@@ -2,6 +2,7 @@
 #define AHMDEV_NATIVE_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #if defined(_WIN32)
 #  if defined(ahmdev_native_EXPORTS)
@@ -28,6 +29,9 @@ AHMDEV_API int ahm_eval_expression(
     char* error_buffer,
     size_t error_buffer_size
 );
+
+/* C11 signed-64-bit arithmetic. Status: 0 success, 1 invalid, 2 zero divisor, 3 overflow. */
+AHMDEV_API int ahm_eval_integer_operation(const char* operation, int64_t left, int64_t right, int64_t* result);
 
 #ifdef __cplusplus
 }

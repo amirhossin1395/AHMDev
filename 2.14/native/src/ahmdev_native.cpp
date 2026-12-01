@@ -1,4 +1,5 @@
 #include "ahmdev_native.h"
+#include "ahmdev_c_runtime.h"
 
 #include <algorithm>
 #include <cmath>
@@ -189,8 +190,18 @@ extern "C" AHMDEV_API int ahm_eval_expression(
         }
         return 1;
     }
+    std::size_t expression_length = 0;
+    const int validation = ahm_c_validate_expression(expression, kMaxExpressionLength, &expression_length);
+    if (validation != 0) {
+        if (error_buffer && error_buffer_size) {
+            const char* message = validation == 2 ? "عبارت بیش از 4096 بایت است" : "ورودی نامعتبر است";
+            std::strncpy(error_buffer, message, error_buffer_size - 1);
+            error_buffer[error_buffer_size - 1] = '\0';
+        }
+        return validation;
+    }
     try {
-        ExpressionParser parser(expression);
+        ExpressionParser parser(std::string_view(expression, expression_length));
         *result = parser.parse();
         return 0;
     } catch (const std::exception& error) {
@@ -206,4 +217,10 @@ extern "C" AHMDEV_API int ahm_eval_expression(
         }
         return 2;
     }
+}
+
+extern "C" AHMDEV_API int ahm_eval_integer_operation(
+    const char* operation, std::int64_t left, std::int64_t right, std::int64_t* result
+) {
+    return ahm_c_integer_binary(operation, left, right, result);
 }
