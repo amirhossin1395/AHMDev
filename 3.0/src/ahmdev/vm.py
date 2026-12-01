@@ -102,6 +102,12 @@ class BytecodeVM:
                 elif op == "JUMP_IF_TRUE":
                     if bool(stack[-1]): frame.ip = arg
                     else: stack.pop()
+                elif op == "JUMP_IF_FALSE_POP":
+                    condition = stack.pop()
+                    if not bool(condition): frame.ip = arg
+                elif op == "JUMP_IF_TRUE_POP":
+                    condition = stack.pop()
+                    if bool(condition): frame.ip = arg
                 elif op == "BINARY":
                     right, left = stack.pop(), stack.pop()
                     stack.append(self._binary(arg, left, right, ins))
@@ -161,7 +167,7 @@ class BytecodeVM:
                         except Exception as error: raise self._error(f"خطا در تابع داخلی: {error}", ins) from error
                     else: raise self._error("این مقدار قابل فراخوانی نیست", ins)
                 elif op == "MAKE_FUNCTION":
-                    stack.append(BytecodeFunction(Code.from_dict(arg), dict(frame.env)))
+                    stack.append(BytecodeFunction(Code.from_dict(arg), frame.env))
                 elif op == "RETURN":
                     value = stack.pop()
                     self.frames.pop()
@@ -173,10 +179,10 @@ class BytecodeVM:
                     if len(iterable) > self.MAX_COLLECTION_SIZE: raise self._error("مجموعه حلقه بیش از حد بزرگ است", ins)
                     stack.append(IteratorState(iter(iterable)))
                 elif op == "FOR_NEXT":
-                    iterator = frame.env.get(arg)
+                    iterator = frame.env.get(arg["name"])
                     if not isinstance(iterator, IteratorState): raise self._error("حالت iterator نامعتبر است", ins)
                     try: stack.append(next(iterator.iterator))
-                    except StopIteration: frame.ip = ins.get("target", frame.ip)
+                    except StopIteration: frame.ip = arg["target"]
                 elif op == "CHECK_COUNT":
                     count = stack.pop()
                     if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= self.MAX_COLLECTION_SIZE:
