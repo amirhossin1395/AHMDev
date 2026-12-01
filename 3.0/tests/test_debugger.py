@@ -31,11 +31,12 @@ def test_debugger_breakpoint_and_variable_inspection():
 def test_debugger_quit_stops_execution():
     commands = iter(["q"])
     debugger = Debugger(input_fn=lambda _: next(commands), output=lambda _: None)
-    vm = Interpreter(output=lambda _: None, trace_hook=debugger.trace)
+    program_output = []
+    vm = Interpreter(output=program_output.append, trace_hook=debugger.trace)
     try:
         vm.run("print 1\n")
     except DebuggerExit:
         pass
     else:
         raise AssertionError("DebuggerExit was not raised")
-    assert vm.steps >= 1
+    assert program_output == []
