@@ -128,7 +128,7 @@ class Compiler:
             self._expression(v[0]); self.emit("CHECK_COUNT", node=node); self.emit("STORE", counter, node)
             start = len(self.code.instructions)
             self.emit("LOAD", counter, node); self.emit("CONST", 0, node); self.emit("COMPARE", ">", node)
-            exit_jump = self.emit("JUMP_IF_FALSE", None, node)
+            exit_jump = self.emit("JUMP_IF_FALSE_POP", None, node)
             loop = {"breaks": [], "continues": [], "continue": None}
             self.loops.append(loop)
             self._statement(v[1])
