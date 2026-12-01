@@ -1,0 +1,3 @@
+# The compatibility interpreter remains the default execution engine.
+بگذار پیام = "هستهٔ بومی را با دستور ahm native-eval آزمایش کنید"
+چاپ پیام
