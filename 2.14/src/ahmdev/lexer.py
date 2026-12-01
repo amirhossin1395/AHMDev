@@ -35,9 +35,12 @@ KEYWORDS = {
     "do": "DO", "انجام": "DO",
     "repeat": "REPEAT", "تکرار": "REPEAT",
     "loop": "LOOP", "همیشه": "LOOP",
+    "class": "CLASS", "کلاس": "CLASS",
+    "struct": "STRUCT", "ساختار": "STRUCT",
+    "this": "THIS", "این": "THIS",
 }
 TWO_CHAR = {"==", "!=", "<=", ">=", "//", "**"}
-ONE_CHAR = set("+-*/%(){}[],=:<>")
+ONE_CHAR = set("+-*/%(){}[],=:<>.")
 
 class Lexer:
     def __init__(self, source):

@@ -326,3 +326,53 @@ def test_import_cannot_escape_program_directory():
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
         outside.unlink(missing_ok=True)
+
+
+# Object model regression tests (class and struct declarations).
+def test_class_constructor_fields_and_bound_methods():
+    source = (
+        "class Person {\n"
+        "  fn init(name) { this.name = name }\n"
+        "}\n"
+        "let person = Person(\"Amir\")\n"
+        "print person.name\n"
+        "print person.greet(\"Hello \")\n"
+        "print type(person)"
+    )
+    assert execute(source) == ["Amir", "Hello Amir", "instance"]
+
+def test_class_methods_can_mutate_instance_state():
+    source = (
+        "class Counter { fn init() { this.value = 0 } "
+        "fn increment() { this.value = this.value + 1 } }\n"
+        "let counter = Counter()\n"
+        "counter.increment()\n"
+        "counter.increment()\n"
+        "print counter.value"
+    )
+    assert execute(source) == ["2"]
+
+def test_struct_aliases_and_persian_object_keywords():
+    source = (
+        "ساختار نقطه { تابع آغاز(x, y) { این.x = x این.y = y } }\n"
+        "بگذار p = نقطه(3, 4)\n"
+        "چاپ p.x + p.y\n"
+        "چاپ نوع(p)"
+    )
+    assert execute(source) == ["7", "struct"]
+
+def test_unknown_instance_attribute_is_reported():
+    with pytest.raises(AHMDevError):
+        execute("class Empty {}\nlet item = Empty()\nprint item.missing")
+
+def test_attribute_assignment_requires_an_instance():
+    with pytest.raises(AHMDevError):
+        execute("let value = 3\nvalue.name = 4")
+
+def test_constructor_argument_count_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("class One { fn init(x) {} }\nlet item = One()")
+
+def test_class_method_argument_count_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("class One { fn run(x) {} }\nlet item = One()\nitem.run()")
