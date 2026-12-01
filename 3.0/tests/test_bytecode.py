@@ -33,7 +33,7 @@ def test_bytecode_for_repeat_and_continue():
 
 
 def test_bytecode_short_circuit():
-    assert run('let x = 0\nprint false and (1 / 0)\nprint true or (1 / 0)') == ["False", "True"]
+    assert run('let x = 0\nprint false and (1 / 0)\nprint true or (1 / 0)') == ["false", "true"]
 
 
 def test_bytecode_file_roundtrip(tmp_path):
