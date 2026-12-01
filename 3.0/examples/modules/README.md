@@ -3,7 +3,7 @@
 Run from the `2.18` directory:
 
 ~~~bash
-ahm run examples/modules/main.AHMDev
+ahm run examples/modules/main.ahmdev
 ~~~
 
 Expected output:
