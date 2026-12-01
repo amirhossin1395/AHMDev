@@ -97,7 +97,7 @@ class Compiler:
         elif kind == "while":
             start = len(self.code.instructions)
             self._expression(v[0])
-            exit_jump = self.emit("JUMP_IF_FALSE", None, node)
+            exit_jump = self.emit("JUMP_IF_FALSE_POP", None, node)
             loop = {"breaks": [], "continues": [], "continue": start}
             self.loops.append(loop)
             self._statement(v[1])
