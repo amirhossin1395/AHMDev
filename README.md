@@ -310,7 +310,9 @@ Tooling / Debugger / LSP
 - ساخت پروژهٔ آماده با `ahm new my-project`
 - قالب‌بندی تورفتگی کد با `ahm format file.AHMDev` یا `ahm fmt`
 - بررسی قالب‌بندی در CI با `ahm format --check file.AHMDev`
-- مستندات دوزبانهٔ ابزارها و تست‌های رگرسیون
+- تحلیل ایستای نوع‌ها با `ahm typecheck file.AHMDev`، شامل annotationها و امضای توابع
+- دیباگر تعاملی با `ahm debug file.AHMDev`، گام‌به‌گام، breakpoint و مشاهدهٔ متغیرها
+- مستندات دوزبانه و تست‌های رگرسیون
 
 شروع سریع نسخهٔ جدید:
 
@@ -319,10 +321,12 @@ cd AHMDev/3.0
 python -m pip install -e ".[dev]"
 ahm --version
 ahm new hello-ahm
+ahm typecheck hello-ahm/src/main.AHMDev
+ahm debug hello-ahm/src/main.AHMDev
 ahm run hello-ahm/src/main.AHMDev
 ```
 
-راهنما: [3.0/README.md](3.0/README.md) · [مستندات فارسی ابزارها](3.0/docs/TOOLING_FA.md) · [تغییرات 3.0](3.0/CHANGELOG.md)
+راهنما: [3.0/README.md](3.0/README.md) · [ساخت پروژه](3.0/docs/TOOLING_FA.md) · [تحلیل نوع‌ها](3.0/docs/TYPECHECK_FA.md) · [دیباگر](3.0/docs/DEBUGGER_FA.md) · [تغییرات 3.0](3.0/CHANGELOG.md)
 
 ## ویژگی‌های زبان
 
@@ -425,7 +429,7 @@ print keys(person)
 
 | مسیر | وضعیت | توضیح |
 |---|---|---|
-| `3.0/` | 3.0.0 | جدیدترین نسخهٔ مستقل، ابزار ساخت پروژه و قالب‌بند |
+| `3.0/` | 3.0.0 | جدیدترین نسخهٔ مستقل، قالب‌بند، تحلیل‌گر نوع و دیباگر تعاملی |
 | `2.18/` | 2.18.0 | runtime سازگار، ماژول‌های مستقل، C11/C++20 و Go |
 | `2.14/` | 2.14.0 | پایهٔ معماری چندزبانه و مدل شی‌گرا |
 | `1.9.1/` | 1.9.1 | کتابخانه استاندارد و کنترل‌های runtime گسترده |
