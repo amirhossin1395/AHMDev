@@ -6,14 +6,14 @@
 
 ```bash
 python -m pip install -e .
-ahm compile main.AHMDev
+ahm compile main.ahmdev
 ahm bytecode-run main.ahmbc
 ```
 
 تعیین مسیر خروجی:
 
 ```bash
-ahm compile main.AHMDev -o build/program.ahmbc
+ahm compile main.ahmdev -o build/program.ahmbc
 ```
 
 ## دستورهای زبان پشتیبانی‌شده در backend اولیه
