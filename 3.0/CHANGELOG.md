@@ -1,6 +1,15 @@
 # AHMDev 3.0 Changelog
 
-## 3.0.0\n\n- Added a versioned portable `.ahmbc` bytecode format, compiler and verified stack-based VM.\n- Added `ahm compile` and `ahm bytecode-run` commands with execution limits and regression tests.\n\n- Added `ahm debug` interactive statement debugger with stepping, line breakpoints, variable inspection and session exit.\n- Added debugger trace hook to the interpreter and bilingual debugger documentation.\n\n- Added `ahm typecheck` / `ahm types` static analysis for explicit variable annotations, function parameter and return types, argument counts, numeric widening and repeat counters.\n- Added bilingual type-analysis documentation and regression coverage.
+## 3.0.0
+
+- Added a versioned portable `.ahmbc` bytecode format, compiler and verified stack-based VM.
+- Added `ahm compile` and `ahm bytecode-run` commands with execution limits and regression tests.
+
+- Added `ahm debug` interactive statement debugger with stepping, line breakpoints, variable inspection and session exit.
+- Added debugger trace hook to the interpreter and bilingual debugger documentation.
+
+- Added `ahm typecheck` / `ahm types` static analysis for explicit variable annotations, function parameter and return types, argument counts, numeric widening and repeat counters.
+- Added bilingual type-analysis documentation and regression coverage.
 
 - Established a new version directory from the compatibility-tested 2.18 implementation.
 - Added a conservative lexer-aware indentation formatter.
