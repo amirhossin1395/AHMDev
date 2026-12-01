@@ -87,3 +87,24 @@ go build -o ahmgo ./cmd/ahmgo
 تمام آزمون‌های قبلی 2.14 در نسخهٔ 2.18 نگه داشته شده‌اند و تست‌های جدید فضای نام‌دار، جداسازی محیط ماژول، cache و مرز امنیتی import به آن‌ها اضافه شده‌اند.
 
 مجوز: MIT.
+
+## مثال کامل ماژول‌ها
+
+برای دیدن import فارسی، فضای نام مستقل، import تو در تو و دسترسی تابع به محدودهٔ داخلی ماژول:
+
+~~~bash
+ahm run examples/modules/main.AHMDev
+~~~
+
+خروجی مورد انتظار:
+
+~~~text
+25
+20
+42
+~~~
+
+راهنمای کامل:
+- [راهنمای ماژول‌ها فارسی](docs/MODULES_FA.md)
+- [Module guide in English](docs/MODULES_EN.md)
+- [Module example files](examples/modules/)
