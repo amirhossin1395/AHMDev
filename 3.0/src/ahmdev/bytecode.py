@@ -46,7 +46,11 @@ class Compiler:
         return len(self.code.instructions) - 1
 
     def patch(self, index, target):
-        self.code.instructions[index]["arg"] = target
+        instruction = self.code.instructions[index]
+        if instruction["op"] == "FOR_NEXT":
+            instruction["arg"]["target"] = target
+        else:
+            instruction["arg"] = target
 
     def compile(self, source, name="<main>"):
         tree = parse(source)
@@ -75,7 +79,7 @@ class Compiler:
             self._expression(v[0]); self.emit("POP", node=node)
         elif kind == "if":
             self._expression(v[0])
-            no_jump = self.emit("JUMP_IF_FALSE", None, node)
+            no_jump = self.emit("JUMP_IF_FALSE_POP", None, node)
             self._statement(v[1])
             if v[2] is not None:
                 end_jump = self.emit("JUMP", None, node)
@@ -103,7 +107,7 @@ class Compiler:
             self._statement(v[0])
             loop["continue"] = len(self.code.instructions)
             self._expression(v[1])
-            self.emit("JUMP_IF_TRUE", start, node)
+            self.emit("JUMP_IF_TRUE_POP", start, node)
             end = len(self.code.instructions)
             for jump in loop["breaks"]: self.patch(jump, end)
             self.loops.pop()
@@ -133,7 +137,7 @@ class Compiler:
             iterator = f"__ahm_iter_{len(self.code.instructions)}"
             self._expression(v[1]); self.emit("GET_ITER", node=node); self.emit("STORE", iterator, node)
             start = len(self.code.instructions)
-            next_jump = self.emit("FOR_NEXT", iterator, node)
+            next_jump = self.emit("FOR_NEXT", {"name": iterator, "target": None}, node)
             self.emit("STORE", v[0], node)
             loop = {"breaks": [], "continue": None}
             self.loops.append(loop); self._statement(v[2])
@@ -236,19 +240,21 @@ def verify_code(code, depth=0):
     if not code.instructions:
         raise BytecodeError("کد bytecode خالی است")
     allowed = {"CONST", "LOAD", "STORE", "POP", "PRINT", "JUMP", "JUMP_IF_FALSE",
-               "JUMP_IF_TRUE", "BINARY", "COMPARE", "UNARY", "BUILD_LIST",
+               "JUMP_IF_TRUE", "JUMP_IF_FALSE_POP", "JUMP_IF_TRUE_POP", "BINARY", "COMPARE", "UNARY", "BUILD_LIST",
                "BUILD_DICT", "LOAD_INDEX", "STORE_INDEX", "CALL", "MAKE_FUNCTION",
                "RETURN", "HALT", "GET_ITER", "FOR_NEXT", "CHECK_COUNT"}
     for index, ins in enumerate(code.instructions):
         if not isinstance(ins, dict) or ins.get("op") not in allowed or not isinstance(ins.get("line"), int):
             raise BytecodeError(f"دستور bytecode نامعتبر در موقعیت {index}")
         op, arg = ins["op"], ins.get("arg")
-        if op in ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE", "FOR_NEXT"):
-            target = arg if op != "FOR_NEXT" else None
-            if op == "FOR_NEXT":
-                continue
-            if not isinstance(target, int) or not 0 <= target < len(code.instructions):
+        if op in ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE", "JUMP_IF_FALSE_POP", "JUMP_IF_TRUE_POP"):
+            if not isinstance(arg, int) or not 0 <= arg < len(code.instructions):
                 raise BytecodeError(f"مقصد پرش نامعتبر در دستور {index}")
+        if op == "FOR_NEXT":
+            if not isinstance(arg, dict) or not isinstance(arg.get("name"), str):
+                raise BytecodeError(f"حالت iterator نامعتبر در دستور {index}")
+            if not isinstance(arg.get("target"), int) or not 0 <= arg["target"] < len(code.instructions):
+                raise BytecodeError(f"مقصد حلقه نامعتبر در دستور {index}")
         if op == "MAKE_FUNCTION":
             verify_code(Code.from_dict(arg), depth + 1)
         if op in ("LOAD", "STORE") and (not isinstance(arg, str) or len(arg) > 256):
