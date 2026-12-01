@@ -6,6 +6,13 @@ from .errors import AHMDevRuntimeError
 from .stdlib import build_builtins
 
 
+class Environment(dict):
+    """Dictionary scope that retains runtime type declarations."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.declared_types = {}
+
+
 @dataclass
 class Function:
     params: list
@@ -69,7 +76,7 @@ class Interpreter:
         self.loop_depth = 0
         self.source_path = None
         self._import_stack = set()
-        self.globals = build_builtins(self)
+        self.globals = Environment(build_builtins(self))
 
     def safe_range(self, *args):
         values = [int(x) for x in args]
@@ -238,14 +245,22 @@ class Interpreter:
                 self.execute(statement, env)
         elif kind == "let":
             value = self.evaluate(values[1], env)
-            if len(values) > 2 and values[2] is not None:
-                self.ensure_type(value, values[2], env, node)
+            annotation = values[2] if len(values) > 2 else None
+            if annotation is not None:
+                self.ensure_type(value, annotation, env, node)
+                env.declared_types[values[0]] = annotation
+            elif hasattr(env, "declared_types"):
+                env.declared_types.pop(values[0], None)
             env[values[0]] = value
         elif kind == "assign":
             name = values[0]
             if name not in env:
                 raise AHMDevRuntimeError(f"متغیر تعریف نشده: {name}", node.token.line, node.token.column)
-            env[name] = self.evaluate(values[1], env)
+            value = self.evaluate(values[1], env)
+            annotation = getattr(env, "declared_types", {}).get(name)
+            if annotation is not None:
+                self.ensure_type(value, annotation, env, node)
+            env[name] = value
         elif kind == "assign_index":
             container = self.evaluate(values[0], env)
             index = self.evaluate(values[1], env)
@@ -460,11 +475,13 @@ class Interpreter:
             raise AHMDevRuntimeError("تعداد آرگومان‌های تابع نادرست است", node.token.line, node.token.column)
         if self.depth >= self.max_depth:
             raise AHMDevRuntimeError("عمق فراخوانی بیش از حد است", node.token.line, node.token.column)
-        local = dict(function.closure)
+        local = Environment(function.closure)
+        local.declared_types.update(getattr(function.closure, "declared_types", {}))
         if receiver is not None:
             local["this"] = receiver
         local.update(zip(function.params, args))
         for parameter, annotation in function.param_types.items():
+            local.declared_types[parameter] = annotation
             self.ensure_type(local[parameter], annotation, local, node)
         self.depth += 1
         saved_loop_depth = self.loop_depth

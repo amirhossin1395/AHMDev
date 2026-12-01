@@ -29,3 +29,5 @@ Classes may extend a previously declared class using single inheritance. Parent 
 ## Runtime-checked type annotations
 
 Variables, parameters, and function return values may declare types, for example `let age: number = 12` and `fn add(a: number) -> number { return a }`. These annotations are checked at runtime. They are not a static type checker or compile-time analysis. Supported built-in types include `number`, `int`, `float`, `string`, `boolean`, `array`, `dictionary`, `void`, and `any`, plus previously declared class names.
+
+Variable annotations are also enforced on later assignments in the same scope. Typed parameters retain their declared type during function execution.

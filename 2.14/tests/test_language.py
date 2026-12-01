@@ -416,3 +416,19 @@ def test_inheritance_rejects_unknown_base_and_struct_base():
         execute("class Child extends Missing {}")
     with pytest.raises(AHMDevError):
         execute("struct Data {}\nclass Child extends Data {}")
+
+
+def test_typed_variable_reassignment_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("let count: number = 1\ncount = \"wrong\"")
+
+def test_typed_variable_accepts_reassignment_of_same_type():
+    assert execute("let count: number = 1\ncount = 2.5\nprint count") == ["2.5"]
+
+def test_inherited_class_is_accepted_by_parent_type_annotation():
+    source = "class Animal {}\nclass Dog extends Animal {}\nlet pet: Animal = Dog()\nprint type(pet)"
+    assert execute(source) == ["instance"]
+
+def test_parent_instance_is_rejected_by_child_type_annotation():
+    with pytest.raises(AHMDevError):
+        execute("class Animal {}\nclass Dog extends Animal {}\nlet pet: Dog = Animal()")
