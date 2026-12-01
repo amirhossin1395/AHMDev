@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/amirhossin1395/AHMDev/actions"><img alt="CI" src="https://github.com/amirhossin1395/AHMDev/actions/workflows/ahmdev-100.yml/badge.svg"></a>
+  <a href="https://github.com/amirhossin1395/AHMDev/actions"><img alt="CI" src="https://github.com/amirhossin1395/AHMDev/actions/workflows/ahmdev-300.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
   <img alt="C11 runtime" src="https://img.shields.io/badge/C-C11-A8B9CC">
