@@ -65,6 +65,7 @@ class Compiler:
             raise BytecodeError("خطای تحلیل ایستای نوع‌ها: " + "; ".join(map(str, diagnostics)))
         tree = parse(source)
         self.code = Code(name, [], [])
+        self.loops = []
         self._block(tree)
         self.emit("HALT")
         if len(self.code.instructions) > MAX_INSTRUCTIONS:
