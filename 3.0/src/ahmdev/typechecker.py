@@ -156,7 +156,8 @@ class TypeChecker:
                     params, param_types, return_type = signature
                     if len(args) != len(params):
                         self.error(node, f"{name} expects {len(params)} arguments, got {len(args)}")
-                    for index, expected in enumerate(param_types):
+                    for index, param_name in enumerate(params):
+                        expected = param_types.get(param_name)
                         if index < len(arg_types) and expected:
                             self.check_annotation(arg_types[index], expected, args[index],
                                                   f"argument {index + 1} of {name}")
@@ -195,7 +196,7 @@ class TypeChecker:
             name, params, body, param_types, return_type = values
             self.functions[name] = (params, param_types, return_type)
             previous = self.scopes
-            self.scopes = [dict(BUILTINS), dict(previous[0])]
+            self.scopes = [dict(scope) for scope in previous]
             self.scopes.append({param: normalize_type(param_types.get(param, "any")) for param in params})
             self.return_types.append(normalize_type(return_type) if return_type else "any")
             self.check_block(body)
