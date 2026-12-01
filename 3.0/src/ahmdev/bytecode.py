@@ -98,7 +98,7 @@ class Compiler:
             start = len(self.code.instructions)
             self._expression(v[0])
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
-            loop = {"breaks": [], "continue": start}
+            loop = {"breaks": [], "continues": [], "continue": start}
             self.loops.append(loop)
             self._statement(v[1])
             self.emit("JUMP", start, node)
@@ -108,10 +108,11 @@ class Compiler:
             self.loops.pop()
         elif kind == "do_while":
             start = len(self.code.instructions)
-            loop = {"breaks": [], "continue": None}
+            loop = {"breaks": [], "continues": [], "continue": None}
             self.loops.append(loop)
             self._statement(v[0])
             loop["continue"] = len(self.code.instructions)
+            for jump in loop["continues"]: self.patch(jump, loop["continue"])
             self._expression(v[1])
             self.emit("JUMP_IF_TRUE_POP", start, node)
             end = len(self.code.instructions)
@@ -123,10 +124,11 @@ class Compiler:
             start = len(self.code.instructions)
             self.emit("LOAD", counter, node); self.emit("CONST", 0, node); self.emit("COMPARE", ">", node)
             exit_jump = self.emit("JUMP_IF_FALSE", None, node)
-            loop = {"breaks": [], "continue": None}
+            loop = {"breaks": [], "continues": [], "continue": None}
             self.loops.append(loop)
             self._statement(v[1])
             loop["continue"] = len(self.code.instructions)
+            for jump in loop["continues"]: self.patch(jump, loop["continue"])
             self.emit("LOAD", counter, node); self.emit("CONST", 1, node); self.emit("BINARY", "-", node); self.emit("STORE", counter, node)
             self.emit("JUMP", start, node)
             end = len(self.code.instructions); self.patch(exit_jump, end)
@@ -145,9 +147,10 @@ class Compiler:
             start = len(self.code.instructions)
             next_jump = self.emit("FOR_NEXT", {"name": iterator, "target": None}, node)
             self.emit("STORE", v[0], node)
-            loop = {"breaks": [], "continue": None}
+            loop = {"breaks": [], "continues": [], "continue": None}
             self.loops.append(loop); self._statement(v[2])
             loop["continue"] = len(self.code.instructions)
+            for jump in loop["continues"]: self.patch(jump, loop["continue"])
             self.emit("JUMP", start, node)
             end = len(self.code.instructions); self.patch(next_jump, end)
             for jump in loop["breaks"]: self.patch(jump, end)
@@ -157,7 +160,10 @@ class Compiler:
             self.loops[-1]["breaks"].append(self.emit("JUMP", None, node))
         elif kind == "continue":
             if not self.loops: raise BytecodeError("continue فقط داخل حلقه مجاز است")
-            self.emit("JUMP", self.loops[-1]["continue"], node)
+            loop = self.loops[-1]
+            jump = self.emit("JUMP", loop["continue"], node)
+            if loop["continue"] is None:
+                loop["continues"].append(jump)
         elif kind == "return":
             if v[0] is None: self.emit("CONST", None, node)
             else: self._expression(v[0])
