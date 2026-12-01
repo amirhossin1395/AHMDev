@@ -290,3 +290,39 @@ def test_input_size_is_limited():
 def test_nested_loop_and_function_loop_control_boundaries():
     source = "fn f() { for x in [1, 2] { if x == 1 { continue } print x } }\nf()"
     assert execute(source) == ["2"]
+
+
+def test_try_catch_finally_and_throw():
+    source = (
+        'let done = 0\n'
+        'try { throw "bad" } catch err { print err } finally { done = 1 }\n'
+        'print done'
+    )
+    assert execute(source) == ["bad", "1"]
+
+
+def test_import_is_local_and_runs_module():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "lib.AHMDev").write_text('fn triple(x) { return x * 3 }\n', encoding="utf-8")
+        main = root / "main.AHMDev"
+        main.write_text('import "lib.AHMDev"\nprint triple(7)\n', encoding="utf-8")
+        output = []
+        Interpreter(output=output.append).run_file(main)
+        assert output == ["21"]
+
+
+def test_import_cannot_escape_program_directory():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        outside = root.parent / "outside.AHMDev"
+        outside.write_text('print "no"\n', encoding="utf-8")
+        main = root / "main.AHMDev"
+        main.write_text(f'import "{outside.as_posix()}"\n', encoding="utf-8")
+        with pytest.raises(AHMDevError):
+            Interpreter(output=lambda _: None).run_file(main)
+        outside.unlink(missing_ok=True)
