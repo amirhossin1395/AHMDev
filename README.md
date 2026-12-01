@@ -49,7 +49,7 @@ AHMDev را در چهار لایه بخوانید:
 شناخت Native / C++ / Go و معماری نسخه‌های جدید
 ```
 
-**ترتیب پیشنهادی:** ابتدا نسخهٔ پایه، سپس 1.00، بعد 1.9.1 و در آخر 2.14.
+**ترتیب پیشنهادی:** ابتدا نسخهٔ پایه، سپس 1.00، بعد 1.9.1، 2.14 و در آخر 2.18.
 
 ---
 
@@ -127,46 +127,47 @@ AHMDev را در چهار لایه بخوانید:
 
 ---
 
-### 2️⃣ نسخهٔ 2.14، معماری نسل جدید
+### 2️⃣ نسخهٔ 2.18، ماژول‌های مستقل و معماری چندزبانه
 
 **هدف مطالعه:** فهم معماری چندلایهٔ AHMDev و اتصال خود زبان به C/C++ و Go.
 
-2.14 باید آخر خوانده شود، چون مفاهیم نسخه‌های قبلی را روی یک معماری بزرگ‌تر سوار می‌کند.
+2.18 جدیدترین مسیر مطالعه است: قابلیت‌های runtime چندزبانهٔ 2.14 را حفظ می‌کند و ماژول‌های مستقل، فضای نام‌دار و کنترل امن‌تر مسیر import را اضافه می‌کند.
 
 معماری مفهومی:
 
 ```text
-                    AHMDev 2.14
+                    AHMDev 2.18
                          │
-              ┌──────────┴──────────┐
-              │                     │
-        AHMDev Runtime          Compiler / Native
-              │                     │
-       ┌──────┼──────┐        ┌─────┴─────┐
-       │      │      │        │           │
-    Python   C/C++   Go     Native      Bytecode
-       │      │      │        │           │
-       └──────┴──────┴────────┴───────────┘
+                  Python Interpreter
                          │
-                    AHMDev Program
+          ┌──────────────┼──────────────┐
+          │              │              │
+        C11           C++20          Go 1.22
+   checked int64   native math     parallel worker
+          │              │              │
+          └──────────────┴──────────────┘
+                         │
+              AHMDev Program + Modules
 ```
 
-ترتیب مطالعهٔ 2.14:
+ترتیب مطالعهٔ 2.18:
 
-1. `2.14/README.md`
-2. `2.14/docs/NATIVE_RUNTIME_FA.md`
-3. `2.14/docs/STANDARD_LIBRARY_FA.md`
-4. `2.14/native/`
-5. `2.14/src/ahmdev/native.py`
-6. `2.14/tests/`
-7. `2.14/examples/`
-8. `2.14/native/src/ahmdev_c_runtime.c` و `2.14/native/src/ahmdev_c_runtime.h` برای هستهٔ C11
-9. `2.14/native/src/ahmdev_native.cpp` و `2.14/native/include/ahmdev_native.h` برای موتور C++20 و ABI
-10. `2.14/go/cmd/ahmgo/` برای runtime و پردازش موازی Go
+1. `2.18/README.md`
+2. `2.18/docs/NATIVE_RUNTIME_FA.md`
+3. `2.18/docs/STANDARD_LIBRARY_FA.md`
+4. `2.18/native/`
+5. `2.18/src/ahmdev/native.py`
+6. `2.18/tests/`
+7. `2.18/examples/`
+8. `2.18/native/src/ahmdev_c_runtime.c` و `2.18/native/src/ahmdev_c_runtime.h` برای هستهٔ C11
+9. `2.18/native/src/ahmdev_native.cpp` و `2.18/native/include/ahmdev_native.h` برای موتور C++20 و ABI
+10. `2.18/go/cmd/ahmgo/` برای runtime و پردازش موازی Go
 
-در کد فعلی 2.14، Python مسئول lexer، parser، مفسر سازگار، کتابخانهٔ استاندارد و orchestration است؛ C11 عملیات صحیح 64 بیتیِ کنترل‌شده و اعتبارسنجی ورودی را انجام می‌دهد؛ C++20 موتور عبارت‌های عددی و ABI را پیاده می‌کند؛ و Go worker مستقل، جمع و map موازی، آمار و مرتب‌سازی را اجرا می‌کند. شبکهٔ عمومی، کامپایل کامل Native و async/await هنوز پیاده‌سازی نشده‌اند.
+در کد فعلی 2.18، Python مسئول lexer، parser، مفسر سازگار، کتابخانهٔ استاندارد و orchestration است؛ C11 عملیات صحیح 64 بیتیِ کنترل‌شده و اعتبارسنجی ورودی را انجام می‌دهد؛ C++20 موتور عبارت‌های عددی و ABI را پیاده می‌کند؛ و Go worker مستقل، جمع و map موازی، آمار و مرتب‌سازی را اجرا می‌کند. شبکهٔ عمومی، کامپایل کامل Native و async/await هنوز پیاده‌سازی نشده‌اند.
 
-> ⚠️ هر قابلیتی که هنوز در کد، تست و CI پیاده‌سازی نشده باشد، «هدف توسعه» است و نباید قابلیت نهایی 2.14 تلقی شود.
+در 2.18 می‌توانید ماژول‌ها را با `import "module.AHMDev" as module` وارد کنید. اعضای ماژول در فضای نام مستقل قرار می‌گیرند و به global برنامه نشت نمی‌کنند. معادل فارسی این نحو `وارد "module.AHMDev" به_عنوان ماژول` است.
+
+> ⚠️ هر قابلیتی که هنوز در کد، تست و CI پیاده‌سازی نشده باشد، «هدف توسعه» است و نباید قابلیت نهایی 2.18 تلقی شود.
 
 ---
 
@@ -266,9 +267,9 @@ Tooling / Debugger / LSP
 | اجرای برنامه | `runtime.py` |
 | Tokenها | `lexer.py` |
 | Parser | `parser.py` |
-| Native | `2.14/native/` |
-| C/C++ | مستندات Native Runtime و `2.14/native/` |
-| Go | مستندات و کد Go در خط توسعه 2.14 |
+| Native | `2.18/native/` |
+| C/C++ | مستندات Native Runtime و `2.18/native/` |
+| Go | مستندات و کد Go در خط توسعه 2.18 |
 | تست | `tests/` هر نسخه |
 | تغییرات هر نسخه | `CHANGELOG.md` و `releases/` |
 | معماری کل پروژه | `docs/ARCHITECTURE.md` و `docs/TECHNICAL_ARCHITECTURE.md` |
@@ -291,7 +292,7 @@ Tooling / Debugger / LSP
 مرحله 7  → Runtime
 مرحله 8  → Standard Library
 مرحله 9  → 1.9.1 و تکامل زبان
-مرحله 10 → 2.14 و Native Runtime
+مرحله 10 → 2.14 و 2.18، Native Runtime و ماژول‌ها
 مرحله 11 → C/C++
 مرحله 12 → Go
 مرحله 13 → CI و Release
