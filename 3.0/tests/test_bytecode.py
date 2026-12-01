@@ -29,7 +29,7 @@ def test_bytecode_if_while_and_break():
 
 def test_bytecode_for_repeat_and_continue():
     source = 'let total = 0\nبرای x در [1,2,3,4] { اگر x == 3 { ادامه } total = total + x }\nتکرار 2 { total = total + 10 }\nچاپ total'
-    assert run(source) == ["28"]
+    assert run(source) == ["27"]
 
 
 def test_bytecode_short_circuit():
