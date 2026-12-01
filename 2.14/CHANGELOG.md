@@ -1,0 +1,14 @@
+# AHMDev 2.14 development changelog
+
+## Native foundation milestone
+
+- Forked the compatibility-tested 1.9.1 interpreter into an isolated 2.14 version directory.
+- Added a C++20 arithmetic expression engine with a small, documented C ABI.
+- Added Python ctypes discovery and an optional CLI entry point.
+- Added numeric constants and the sqrt, abs, min, max and pow native functions.
+- Added input length, parser depth, finite-number and division-by-zero checks.
+- Added native CMake tests, Python bridge tests and a cross-platform CI workflow.
+
+## Explicitly not complete yet
+
+Full native compilation of AHMDev programs, classes, structs, pointer semantics, static typing, modules/import, package management, language-level exception handling, async execution and sandboxed I/O are not implemented by this milestone.
