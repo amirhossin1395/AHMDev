@@ -1,4 +1,4 @@
-"""AHMDev 2.18 command line interface."""
+"""AHMDev 3.0 command line interface."""
 import argparse
 import sys
 from pathlib import Path
@@ -25,8 +25,8 @@ from .runtime import Interpreter
 
 def read_source(filename):
     path = Path(filename)
-    if path.suffix != ".AHMDev":
-        raise AHMDevError("پسوند فایل برنامه باید دقیقاً .AHMDev باشد")
+    if path.suffix.casefold() != ".ahmdev":
+        raise AHMDevError("پسوند رسمی فایل برنامه .ahmdev است")
     return path.read_text(encoding="utf-8")
 
 
@@ -66,7 +66,15 @@ def main(argv=None):
     go_cmd.add_argument("value", nargs="?")
     args = parser.parse_args(argv)
     try:
-        if args.command == "run":
+        if args.command == "compile":
+            source = read_source(args.file)
+            code = compile_source(source, name=Path(args.file).stem)
+            output_path = Path(args.output) if args.output else Path(args.file).with_suffix(".ahmbc")
+            save_bytecode(code, output_path)
+            print(f"Bytecode ساخته شد: {output_path}")
+        elif args.command == "bytecode-run":
+            BytecodeVM().run_file(args.file)
+        elif args.command == "run":
             Interpreter().run_file(args.file)
         elif args.command == "debug":
             debugger = Debugger()
@@ -86,8 +94,8 @@ def main(argv=None):
             print("بررسی ایستای نوع‌ها موفق بود. / Static type check passed.")
         elif args.command in ("format", "fmt"):
             path = Path(args.file)
-            if path.suffix != ".AHMDev":
-                raise AHMDevError("پسوند فایل برنامه باید دقیقاً .AHMDev باشد")
+            if path.suffix.casefold() != ".ahmdev":
+                raise AHMDevError("پسوند رسمی فایل برنامه .ahmdev است")
             if not 1 <= args.indent_width <= 8:
                 raise AHMDevError("عرض تورفتگی باید بین 1 تا 8 باشد")
             original = path.read_text(encoding="utf-8")

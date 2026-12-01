@@ -192,8 +192,8 @@ class Interpreter:
 
     def run_file(self, filename):
         path = Path(filename).resolve()
-        if path.suffix != ".AHMDev":
-            raise AHMDevRuntimeError("پسوند فایل برنامه باید دقیقاً .AHMDev باشد")
+        if path.suffix.casefold() != ".ahmdev":
+            raise AHMDevRuntimeError("پسوند رسمی فایل برنامه .ahmdev است")
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as error:
@@ -209,10 +209,19 @@ class Interpreter:
 
     def _import_file(self, relative, env, alias=None, node=None):
         if self.source_path is None:
-            raise AHMDevRuntimeError("import فقط هنگام اجرای فایل .AHMDev مجاز است")
+            raise AHMDevRuntimeError("import فقط هنگام اجرای فایل .ahmdev مجاز است")
         candidate = (self.source_path.parent / str(relative)).resolve()
-        if candidate.suffix != ".AHMDev":
-            candidate = candidate.with_suffix(".AHMDev")
+        if candidate.suffix:
+            if candidate.suffix.casefold() != ".ahmdev":
+                raise AHMDevRuntimeError("پسوند ماژول باید .ahmdev باشد")
+        else:
+            candidate = candidate.with_suffix(".ahmdev")
+        # Prefer the canonical lowercase suffix, but read older projects whose
+        # files used the historical uppercase spelling.
+        if not candidate.is_file() and candidate.suffix == ".ahmdev":
+            legacy_candidate = candidate.with_suffix(".AHMDev")
+            if legacy_candidate.is_file():
+                candidate = legacy_candidate
         root = self.project_root or self.source_path.parent.resolve()
         try:
             candidate.relative_to(root)

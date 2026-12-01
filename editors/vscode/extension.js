@@ -25,7 +25,7 @@ const BUILTINS = [
 ];
 
 function isAHMDevDocument(document) {
-  return document && (document.languageId === "ahmdev" || document.fileName.endsWith(".AHMDev"));
+  return document && (document.languageId === "ahmdev" || document.fileName.endsWith(".ahmdev"));
 }
 
 function activate(context) {
@@ -42,7 +42,7 @@ function activate(context) {
       const picked = await vscode.window.showOpenDialog({
         canSelectMany: false,
         openLabel: "Open AHMDev file",
-        filters: { "AHMDev source": ["AHMDev"] }
+        filters: { "AHMDev source": ["ahmdev"] }
       });
       if (!picked || !picked[0]) return null;
       const document = await vscode.workspace.openTextDocument(picked[0]);

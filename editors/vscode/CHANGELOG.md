@@ -1,15 +1,9 @@
-# Changelog
+# AHMDev Language Support Changelog
 
-## 1.0.2
+## 1.2.0
+- Standardized the official `.ahmdev` source file extension.
+- Updated source file detection and open-file filters.
+- Updated documentation for AHMDev 3.0.
 
-- Expanded bilingual syntax highlighting.
-- Added function declaration, function-call and built-in scopes.
-- Added Persian and English code snippets.
-- Improved bracket, quote and indentation behavior.
-- Added package metadata, repository links and publishing documentation.
-- Added GitHub Actions packaging and optional Marketplace OIDC publishing.
-
-## 1.0.1
-
-- Initial AHMDev language contribution.
-- Added `.AHMDev` language registration, TextMate grammar and bracket configuration.
+## 1.1.0
+- Added integrated run and check commands, diagnostics, completions and runtime selection.

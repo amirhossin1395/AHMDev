@@ -7,8 +7,8 @@
 ## What's new
 
 - `ahm new <directory>`: create a ready-to-run project structure.
-- `ahm format <file.AHMDev>` (or `ahm fmt`): normalize indentation using lexer tokens.
-- `ahm format --check <file.AHMDev>`: verify formatting in CI without modifying files.\n- `ahm typecheck <file.AHMDev>`: statically validate declared variable and function types before running.\n- `ahm debug <file.AHMDev>`: step through statements, set line breakpoints and inspect variables.\n- `ahm compile <file.AHMDev>`: compile supported language constructs into portable `.ahmbc` bytecode.\n- `ahm bytecode-run <file.ahmbc>`: execute a validated bytecode file in the AHMDev VM.
+- `ahm format <file.ahmdev>` (or `ahm fmt`): normalize indentation using lexer tokens.
+- `ahm format --check <file.ahmdev>`: verify formatting in CI without modifying files.\n- `ahm typecheck <file.ahmdev>`: statically validate declared variable and function types before running.\n- `ahm debug <file.ahmdev>`: step through statements, set line breakpoints and inspect variables.\n- `ahm compile <file.ahmdev>`: compile supported language constructs into portable `.ahmbc` bytecode.\n- `ahm bytecode-run <file.ahmbc>`: execute a validated bytecode file in the AHMDev VM.
 - Formatter preserves source tokens, comments, blank lines and string contents; only leading indentation is normalized.
 - Project creation refuses to overwrite a non-empty directory.
 - All 2.18 language and native-runtime features remain available.
@@ -20,10 +20,10 @@ python -m pip install -e ".[dev]"
 ahm --version
 ahm new hello-ahm
 cd hello-ahm
-ahm run src/main.AHMDev
-ahm check src/main.AHMDev
-ahm format src/main.AHMDev
-ahm format --check src/main.AHMDev
+ahm run src/main.ahmdev
+ahm check src/main.ahmdev
+ahm format src/main.ahmdev
+ahm format --check src/main.ahmdev
 ```
 
 ## Language example

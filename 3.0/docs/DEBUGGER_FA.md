@@ -3,7 +3,7 @@
 ## اجرا
 
 ```bash
-ahm debug src/main.AHMDev
+ahm debug src/main.ahmdev
 ```
 
 دیباگر در شروع، اجرای برنامه را در سطح دستورهای زبان متوقف می‌کند. دستورها:

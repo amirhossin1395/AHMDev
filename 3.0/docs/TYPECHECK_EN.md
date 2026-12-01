@@ -3,8 +3,8 @@
 ## Usage
 
 ```bash
-ahm typecheck src/main.AHMDev
-ahm types src/main.AHMDev
+ahm typecheck src/main.ahmdev
+ahm types src/main.ahmdev
 ```
 
 The command checks explicit variable annotations and function signatures before execution. Diagnostics include source line and column. The command exits non-zero when errors are found.

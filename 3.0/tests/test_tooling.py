@@ -31,9 +31,9 @@ def test_formatter_rejects_invalid_indent_width():
 def test_create_project_generates_expected_layout(tmp_path):
     project = create_project(tmp_path / "demo")
     assert (project / "ahmdev.toml").is_file()
-    assert (project / "src" / "main.AHMDev").is_file()
+    assert (project / "src" / "main.ahmdev").is_file()
     assert (project / "README.md").is_file()
-    assert "چاپ" in (project / "src" / "main.AHMDev").read_text(encoding="utf-8")
+    assert "چاپ" in (project / "src" / "main.ahmdev").read_text(encoding="utf-8")
 
 
 def test_create_project_refuses_to_overwrite_nonempty_directory(tmp_path):
@@ -49,4 +49,4 @@ def test_create_project_accepts_existing_empty_directory(tmp_path):
     project = tmp_path / "empty"
     project.mkdir()
     create_project(project)
-    assert (project / "src" / "main.AHMDev").exists()
+    assert (project / "src" / "main.ahmdev").exists()

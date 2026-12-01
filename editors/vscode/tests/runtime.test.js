@@ -7,23 +7,23 @@ const {
 } = require("../src/runtime");
 
 test("quotes paths safely for POSIX shells", () => {
-  assert.equal(quoteForShell("/tmp/a file.AHMDev", "linux"), "'/tmp/a file.AHMDev'");
+  assert.equal(quoteForShell("/tmp/a file.ahmdev", "linux"), "'/tmp/a file.ahmdev'");
   assert.equal(quoteForShell("a'b", "linux"), "'a'\\''b'");
 });
 
 test("quotes paths safely for Windows PowerShell", () => {
-  assert.equal(quoteForShell("C:\\work\\my file.AHMDev", "win32"), "'C:\\work\\my file.AHMDev'");
+  assert.equal(quoteForShell("C:\\work\\my file.ahmdev", "win32"), "'C:\\work\\my file.ahmdev'");
   assert.equal(quoteForShell("a'b", "win32"), "'a''b'");
 });
 
 test("builds CLI and Python fallback commands", () => {
   assert.equal(
-    buildTerminalCommand({ command: "ahm", prefixArgs: [] }, "run", "/tmp/hello.AHMDev", "linux"),
-    "'ahm' 'run' '/tmp/hello.AHMDev'"
+    buildTerminalCommand({ command: "ahm", prefixArgs: [] }, "run", "/tmp/hello.ahmdev", "linux"),
+    "'ahm' 'run' '/tmp/hello.ahmdev'"
   );
   assert.equal(
-    buildTerminalCommand({ command: "python", prefixArgs: ["-m", "ahmdev"] }, "run", "/tmp/hello.AHMDev", "linux"),
-    "'python' '-m' 'ahmdev' 'run' '/tmp/hello.AHMDev'"
+    buildTerminalCommand({ command: "python", prefixArgs: ["-m", "ahmdev"] }, "run", "/tmp/hello.ahmdev", "linux"),
+    "'python' '-m' 'ahmdev' 'run' '/tmp/hello.ahmdev'"
   );
 });
 

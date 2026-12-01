@@ -4,16 +4,16 @@
 
 ~~~text
 project/
-├── main.AHMDev
+├── main.ahmdev
 └── modules/
-    ├── math.AHMDev
-    └── text.AHMDev
+    ├── math.ahmdev
+    └── text.ahmdev
 ~~~
 
 ## 2. Namespaced imports
 
 ~~~ahm
-import "modules/math.AHMDev" as math
+import "modules/math.ahmdev" as math
 print math.square(5)
 ~~~
 
@@ -33,7 +33,7 @@ The function retains its defining environment, so it can access module-local val
 A module can import another module using its own namespace:
 
 ~~~ahm
-import "math.AHMDev" as math
+import "math.ahmdev" as math
 fn quadruple(value) {
     return math.double(math.double(value))
 }
@@ -61,5 +61,5 @@ Imports without aliases retain the legacy shared-namespace behavior. New project
 From the `2.18` directory:
 
 ~~~bash
-ahm run examples/modules/main.AHMDev
+ahm run examples/modules/main.ahmdev
 ~~~

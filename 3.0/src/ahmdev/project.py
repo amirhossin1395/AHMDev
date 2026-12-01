@@ -19,10 +19,10 @@ def create_project(directory):
             "[project]\n"
             f'name = "{project_name}"\n'
             'version = "0.1.0"\n'
-            'entry = "src/main.AHMDev"\n'
+            'entry = "src/main.ahmdev"\n'
             'language = "fa-IR+en"\n'
         ),
-        "src/main.AHMDev": (
+        "src/main.ahmdev": (
             '# نقطهٔ شروع برنامه / Program entry point\n'
             'بگذار نام = "جهان"\n'
             'چاپ "سلام " + نام\n'
@@ -33,9 +33,9 @@ def create_project(directory):
             "## اجرا / Run\n\n"
             "```bash\n"
             "python -m pip install -e ../3.0\n"
-            "ahm run src/main.AHMDev\n"
-            "ahm check src/main.AHMDev\n"
-            "ahm format src/main.AHMDev\n"
+            "ahm run src/main.ahmdev\n"
+            "ahm check src/main.ahmdev\n"
+            "ahm format src/main.ahmdev\n"
             "```\n"
         ),
         ".gitignore": "__pycache__/\n*.py[cod]\n.venv/\n.pytest_cache/\n",

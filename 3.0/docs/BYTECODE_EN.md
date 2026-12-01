@@ -6,11 +6,11 @@ The backend compiles AHMDev source into a portable, versioned JSON `.ahmbc` byte
 
 ```bash
 python -m pip install -e .
-ahm compile main.AHMDev
+ahm compile main.ahmdev
 ahm bytecode-run main.ahmbc
 ```
 
-Choose an output path with `ahm compile main.AHMDev -o build/program.ahmbc`.
+Choose an output path with `ahm compile main.ahmdev -o build/program.ahmbc`.
 
 ## Supported language features
 

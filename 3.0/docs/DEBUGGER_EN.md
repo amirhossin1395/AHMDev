@@ -3,7 +3,7 @@
 ## Usage
 
 ```bash
-ahm debug src/main.AHMDev
+ahm debug src/main.ahmdev
 ```
 
 The debugger pauses at language statements. Available commands:

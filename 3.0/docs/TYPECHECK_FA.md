@@ -3,9 +3,9 @@
 ## اجرا
 
 ```bash
-ahm typecheck src/main.AHMDev
+ahm typecheck src/main.ahmdev
 # alias:
-ahm types src/main.AHMDev
+ahm types src/main.ahmdev
 ```
 
 این فرمان پیش از اجرا، annotationهای متغیرها و امضای تابع‌ها را بررسی می‌کند. خطاها همراه شمارهٔ خط و ستون گزارش می‌شوند و در صورت وجود خطا کد خروجی غیرصفر است.

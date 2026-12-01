@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>یک زبان، دو شیوهٔ نوشتن: فارسی و English</strong><br>
-  زبان برنامه‌نویسی مستقل با پسوند رسمی <code>.AHMDev</code>
+  زبان برنامه‌نویسی مستقل با پسوند رسمی <code>.ahmdev</code>
 </p>
 
 <p align="center">
@@ -12,10 +12,10 @@
   <img alt="C11 runtime" src="https://img.shields.io/badge/C-C11-A8B9CC">
   <img alt="C++20 native engine" src="https://img.shields.io/badge/C%2B%2B-C%2B%2B20-00599C">
   <img alt="Go runtime" src="https://img.shields.io/badge/Go-1.22-00ADD8">
-  <img alt="Source extension" src="https://img.shields.io/badge/source-.AHMDev-7c3aed">
+  <img alt="Source extension" src="https://img.shields.io/badge/source-.ahmdev-7c3aed">
 </p>
 
-AHMDev یک زبان برنامه‌نویسی مستقل و چندمنظوره در حال توسعه است. هدف آن فراهم‌کردن تجربه‌ای یکپارچه برای برنامه‌نویسی با کلیدواژه‌ها و شناسه‌های فارسی یا انگلیسی است. فایل‌های منبع با UTF-8 و پسوند اختصاصی `.AHMDev` نوشته می‌شوند.
+AHMDev یک زبان برنامه‌نویسی مستقل و چندمنظوره در حال توسعه است. هدف آن فراهم‌کردن تجربه‌ای یکپارچه برای برنامه‌نویسی با کلیدواژه‌ها و شناسه‌های فارسی یا انگلیسی است. فایل‌های منبع با UTF-8 و پسوند اختصاصی `.ahmdev` نوشته می‌شوند.
 
 > **وضعیت پروژه:** جدیدترین نسخهٔ مستقل زبان **3.0.0** در پوشهٔ `3.0/` قرار دارد. این نسخه بر پایهٔ runtime سازگار 2.18 ساخته شده و ابزار ساخت پروژه (`ahm new`) و قالب‌بندی کد (`ahm format`) را اضافه می‌کند. اجزای C11، C++20 و Go نیز حفظ شده‌اند. نسخه‌های قدیمی‌تر برای مطالعهٔ تاریخچه و سازگاری نگهداری می‌شوند.
 
@@ -165,7 +165,7 @@ AHMDev را در چهار لایه بخوانید:
 
 در کد فعلی 2.18، Python مسئول lexer، parser، مفسر سازگار، کتابخانهٔ استاندارد و orchestration است؛ C11 عملیات صحیح 64 بیتیِ کنترل‌شده و اعتبارسنجی ورودی را انجام می‌دهد؛ C++20 موتور عبارت‌های عددی و ABI را پیاده می‌کند؛ و Go worker مستقل، جمع و map موازی، آمار و مرتب‌سازی را اجرا می‌کند. شبکهٔ عمومی، کامپایل کامل Native و async/await هنوز پیاده‌سازی نشده‌اند.
 
-در 2.18 می‌توانید ماژول‌ها را با `import "module.AHMDev" as module` وارد کنید. اعضای ماژول در فضای نام مستقل قرار می‌گیرند و به global برنامه نشت نمی‌کنند. معادل فارسی این نحو `وارد "module.AHMDev" به_عنوان ماژول` است.
+در 2.18 می‌توانید ماژول‌ها را با `import "module.ahmdev" as module` وارد کنید. اعضای ماژول در فضای نام مستقل قرار می‌گیرند و به global برنامه نشت نمی‌کنند. معادل فارسی این نحو `وارد "module.ahmdev" به_عنوان ماژول` است.
 
 > ⚠️ هر قابلیتی که هنوز در کد، تست و CI پیاده‌سازی نشده باشد، «هدف توسعه» است و نباید قابلیت نهایی 2.18 تلقی شود.
 
@@ -308,11 +308,11 @@ Tooling / Debugger / LSP
 نسخهٔ 3.0 یک پوشهٔ مستقل و قابل نصب است و قابلیت‌های زبان 2.18 را به ارث می‌برد. علاوه بر آن، ابزارهای پایهٔ توسعه را اضافه می‌کند:
 
 - ساخت پروژهٔ آماده با `ahm new my-project`
-- قالب‌بندی تورفتگی کد با `ahm format file.AHMDev` یا `ahm fmt`
-- بررسی قالب‌بندی در CI با `ahm format --check file.AHMDev`
-- تحلیل ایستای نوع‌ها با `ahm typecheck file.AHMDev`، شامل annotationها و امضای توابع
-- دیباگر تعاملی با `ahm debug file.AHMDev`، گام‌به‌گام، breakpoint و مشاهدهٔ متغیرها
-- کامپایلر Bytecode و ماشین مجازی با `ahm compile file.AHMDev` و `ahm bytecode-run file.ahmbc`
+- قالب‌بندی تورفتگی کد با `ahm format file.ahmdev` یا `ahm fmt`
+- بررسی قالب‌بندی در CI با `ahm format --check file.ahmdev`
+- تحلیل ایستای نوع‌ها با `ahm typecheck file.ahmdev`، شامل annotationها و امضای توابع
+- دیباگر تعاملی با `ahm debug file.ahmdev`، گام‌به‌گام، breakpoint و مشاهدهٔ متغیرها
+- کامپایلر Bytecode و ماشین مجازی با `ahm compile file.ahmdev` و `ahm bytecode-run file.ahmbc`
 - مستندات دوزبانه و تست‌های رگرسیون
 
 شروع سریع نسخهٔ جدید:
@@ -322,11 +322,11 @@ cd AHMDev/3.0
 python -m pip install -e ".[dev]"
 ahm --version
 ahm new hello-ahm
-ahm typecheck hello-ahm/src/main.AHMDev
-ahm debug hello-ahm/src/main.AHMDev
-ahm compile hello-ahm/src/main.AHMDev
+ahm typecheck hello-ahm/src/main.ahmdev
+ahm debug hello-ahm/src/main.ahmdev
+ahm compile hello-ahm/src/main.ahmdev
 ahm bytecode-run hello-ahm/src/main.ahmbc
-ahm run hello-ahm/src/main.AHMDev
+ahm run hello-ahm/src/main.ahmdev
 ```
 
 راهنما: [3.0/README.md](3.0/README.md) · [ساخت پروژه](3.0/docs/TOOLING_FA.md) · [تحلیل نوع‌ها](3.0/docs/TYPECHECK_FA.md) · [دیباگر](3.0/docs/DEBUGGER_FA.md) · [تغییرات 3.0](3.0/CHANGELOG.md)
@@ -337,7 +337,7 @@ ahm run hello-ahm/src/main.AHMDev
 - کلیدواژه‌های فارسی و انگلیسی در یک زبان واحد
 - شناسه‌های فارسی و لاتین
 - پشتیبانی متن UTF-8
-- پسوند رسمی فایل منبع: `.AHMDev`
+- پسوند رسمی فایل منبع: `.ahmdev`
 
 ### امکانات پیاده‌سازی‌شده در خط توسعه 1.00
 - متغیرها، اعداد، رشته‌ها و مقدارهای بولی و تهی
@@ -464,8 +464,8 @@ git clone https://github.com/amirhossin1395/AHMDev.git
 cd AHMDev
 python -m pip install -e ".[dev]"
 ahm --help
-ahm run examples/hello.AHMDev
-ahm check examples/hello.AHMDev
+ahm run examples/hello.ahmdev
+ahm check examples/hello.ahmdev
 ahm repl
 python -m pytest
 ```
@@ -476,8 +476,8 @@ python -m pytest
 cd AHMDev/1.00
 python -m pip install -e ".[dev]"
 ahm --version
-ahm run examples/loops.AHMDev
-ahm run examples/collections.AHMDev
+ahm run examples/loops.ahmdev
+ahm run examples/collections.ahmdev
 python -m pytest
 ```
 
@@ -488,18 +488,18 @@ python -m pytest
 از ریشهٔ مخزن:
 
 ```bash
-python -m ahmdev run examples/hello.AHMDev
+python -m ahmdev run examples/hello.ahmdev
 ```
 
 برای اجرای خط توسعهٔ 1.00 بدون نصب CLI، ابتدا وارد پوشهٔ `1.00` شوید و سپس اجرا کنید:
 
 ```bash
-python -m ahmdev run examples/collections.AHMDev
+python -m ahmdev run examples/collections.ahmdev
 ```
 
 ## افزونهٔ Visual Studio Code
 
-پوشهٔ `editors/vscode/` شامل افزونهٔ AHMDev برای شناسایی فایل‌های `.AHMDev`، رنگ‌آمیزی نحوی کلیدواژه‌های فارسی و انگلیسی، رشته‌ها، اعداد، عملگرها و توضیحات، جفت‌سازی براکت‌ها و قطعه‌کدهای آماده است.
+پوشهٔ `editors/vscode/` شامل افزونهٔ AHMDev برای شناسایی فایل‌های `.ahmdev`، رنگ‌آمیزی نحوی کلیدواژه‌های فارسی و انگلیسی، رشته‌ها، اعداد، عملگرها و توضیحات، جفت‌سازی براکت‌ها و قطعه‌کدهای آماده است.
 
 - [کد افزونه و راهنمای نصب](editors/vscode/README.md)
 - [تغییرات افزونه](editors/vscode/CHANGELOG.md)
@@ -558,7 +558,7 @@ AHMDev/
 
 # English
 
-AHMDev is an independent general-purpose programming language project with bilingual Persian and English syntax, UTF-8 identifiers and text, and the dedicated `.AHMDev` source extension.
+AHMDev is an independent general-purpose programming language project with bilingual Persian and English syntax, UTF-8 identifiers and text, and the dedicated `.ahmdev` source extension.
 
 ## Current status
 - **Root interpreter:** version 0.2.0, implemented in Python 3.10+.
@@ -572,7 +572,7 @@ git clone https://github.com/amirhossin1395/AHMDev.git
 cd AHMDev
 python -m pip install -e ".[dev]"
 ahm --help
-ahm run examples/hello.AHMDev
+ahm run examples/hello.ahmdev
 python -m pytest
 ```
 
@@ -582,7 +582,7 @@ To use the 1.00 development interpreter:
 cd 1.00
 python -m pip install -e ".[dev]"
 ahm --version
-ahm run examples/collections.AHMDev
+ahm run examples/collections.ahmdev
 python -m pytest
 ```
 

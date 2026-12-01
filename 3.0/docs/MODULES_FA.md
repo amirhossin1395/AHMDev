@@ -4,16 +4,16 @@
 
 ~~~text
 project/
-├── main.AHMDev
+├── main.ahmdev
 └── modules/
-    ├── math.AHMDev
-    └── text.AHMDev
+    ├── math.ahmdev
+    └── text.ahmdev
 ~~~
 
 ## ۲. واردکردن با فضای نام
 
 ~~~ahm
-وارد "modules/math.AHMDev" به_عنوان ریاضی
+وارد "modules/math.ahmdev" به_عنوان ریاضی
 چاپ ریاضی.مربع(5)
 ~~~
 
@@ -33,7 +33,7 @@ project/
 یک ماژول می‌تواند ماژول دیگری را با فضای نام مستقل وارد کند:
 
 ~~~ahm
-وارد "math.AHMDev" به_عنوان ریاضی
+وارد "math.ahmdev" به_عنوان ریاضی
 تابع چهاربرابر(عدد) {
     بازگردان ریاضی.دوبرابر(ریاضی.دوبرابر(عدد))
 }
@@ -61,5 +61,5 @@ import بدون alias همچنان رفتار فضای نام مشترک نسخ�
 از پوشهٔ `2.18` اجرا کنید:
 
 ~~~bash
-ahm run examples/modules/main.AHMDev
+ahm run examples/modules/main.ahmdev
 ~~~
