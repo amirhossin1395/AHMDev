@@ -1,5 +1,6 @@
 """Verified stack-based virtual machine for AHMDev bytecode."""
 from dataclasses import dataclass, field
+import math
 from .bytecode import Code, verify_code
 from .errors import AHMDevRuntimeError
 
@@ -45,6 +46,8 @@ class BytecodeVM:
     def _check(self, value, ins):
         if isinstance(value, int) and not isinstance(value, bool) and value.bit_length() > self.MAX_NUMBER_BITS:
             raise self._error("عدد از سقف اندازه مجاز بزرگ‌تر است", ins)
+        if isinstance(value, float) and not math.isfinite(value):
+            raise self._error("عدد اعشاری باید متناهی باشد", ins)
         if isinstance(value, str) and len(value) > self.MAX_STRING_LENGTH:
             raise self._error("رشته از سقف اندازه مجاز بزرگ‌تر است", ins)
         if isinstance(value, (list, dict, tuple)) and len(value) > self.MAX_COLLECTION_SIZE:
