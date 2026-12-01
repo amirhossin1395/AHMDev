@@ -30,6 +30,10 @@ class Code:
             raise BytecodeError("ساختار code object معتبر نیست")
         if not isinstance(data["name"], str) or not isinstance(data["params"], list) or not isinstance(data["instructions"], list):
             raise BytecodeError("فیلدهای code object معتبر نیستند")
+        if len(data["name"]) > 256 or any(not isinstance(item, str) or not item or len(item) > 256 for item in data["params"]):
+            raise BytecodeError("نام code object یا پارامتر نامعتبر است")
+        if len(data["params"]) != len(set(data["params"])):
+            raise BytecodeError("پارامتر تکراری در code object")
         return cls(data["name"], data["params"], data["instructions"])
 
 
@@ -260,14 +264,18 @@ def verify_code(code, depth=0):
             raise BytecodeError(f"دستور bytecode نامعتبر در موقعیت {index}")
         op, arg = ins["op"], ins.get("arg")
         if op in ("JUMP", "JUMP_IF_FALSE", "JUMP_IF_TRUE", "JUMP_IF_FALSE_POP", "JUMP_IF_TRUE_POP"):
-            if not isinstance(arg, int) or not 0 <= arg < len(code.instructions):
+            if type(arg) is not int or not 0 <= arg < len(code.instructions):
                 raise BytecodeError(f"مقصد پرش نامعتبر در دستور {index}")
         if op == "FOR_NEXT":
             if not isinstance(arg, dict) or not isinstance(arg.get("name"), str):
                 raise BytecodeError(f"حالت iterator نامعتبر در دستور {index}")
-            if not isinstance(arg.get("target"), int) or not 0 <= arg["target"] < len(code.instructions):
+            if type(arg.get("target")) is not int or not 0 <= arg["target"] < len(code.instructions):
                 raise BytecodeError(f"مقصد حلقه نامعتبر در دستور {index}")
         if op == "MAKE_FUNCTION":
             verify_code(Code.from_dict(arg), depth + 1)
+        if op == "CONST" and not (arg is None or type(arg) in (bool, int, float, str)):
+            raise BytecodeError(f"ثابت نامعتبر در دستور {index}")
+        if op in ("CALL", "BUILD_LIST", "BUILD_DICT") and (type(arg) is not int or not 0 <= arg <= 100_000):
+            raise BytecodeError(f"تعداد آرگومان یا عضو نامعتبر در دستور {index}")
         if op in ("LOAD", "STORE") and (not isinstance(arg, str) or len(arg) > 256):
             raise BytecodeError(f"نام متغیر نامعتبر در دستور {index}")
