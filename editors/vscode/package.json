@@ -1,13 +1,19 @@
 {
   "name": "ahmdev-language",
   "displayName": "AHMDev Language Support",
-  "description": "Persian and English language support for AHMDev .AHMDev source files: syntax highlighting, snippets, brackets and comments.",
-  "version": "1.0.2",
+  "description": "Persian and English AHMDev support with syntax highlighting, code completion, diagnostics and in-editor execution.",
+  "version": "1.1.0",
   "publisher": "ahm",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages", "Snippets"],
-  "keywords": ["AHMDev", "Persian", "Farsi", "فارسی", "programming language", "syntax highlighting"],
+  "categories": ["Programming Languages", "Other"],
+  "keywords": ["AHMDev", "Persian", "Farsi", "فارسی", "programming language", "run", "interpreter"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:ahmdev"],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check extension.js && node --check src/runtime.js && node --test"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/amirhossin1395/AHMDev.git",
@@ -27,9 +33,51 @@
       "scopeName": "source.ahmdev",
       "path": "./syntaxes/ahmdev.tmLanguage.json"
     }],
-    "snippets": [{
-      "language": "ahmdev",
-      "path": "./snippets/ahmdev.json"
-    }]
+    "snippets": [{ "language": "ahmdev", "path": "./snippets/ahmdev.json" }],
+    "commands": [
+      { "command": "ahmdev.runFile", "title": "AHMDev: Run File", "category": "AHMDev" },
+      { "command": "ahmdev.checkFile", "title": "AHMDev: Check File", "category": "AHMDev" },
+      { "command": "ahmdev.selectInterpreter", "title": "AHMDev: Select CLI", "category": "AHMDev" },
+      { "command": "ahmdev.showOutput", "title": "AHMDev: Show Output", "category": "AHMDev" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "ahmdev.runFile", "when": "resourceLangId == ahmdev", "group": "navigation" },
+        { "command": "ahmdev.checkFile", "when": "resourceLangId == ahmdev", "group": "navigation" }
+      ],
+      "editor/context": [
+        { "command": "ahmdev.runFile", "when": "resourceLangId == ahmdev", "group": "navigation" },
+        { "command": "ahmdev.checkFile", "when": "resourceLangId == ahmdev", "group": "navigation" }
+      ]
+    },
+    "keybindings": [
+      { "command": "ahmdev.runFile", "key": "ctrl+f5", "mac": "cmd+f5", "when": "editorTextFocus && editorLangId == ahmdev" },
+      { "command": "ahmdev.checkFile", "key": "ctrl+shift+f5", "mac": "cmd+shift+f5", "when": "editorTextFocus && editorLangId == ahmdev" }
+    ],
+    "configuration": {
+      "title": "AHMDev",
+      "properties": {
+        "ahmdev.cliPath": {
+          "type": "string",
+          "default": "ahm",
+          "description": "Path or command name of the AHMDev CLI executable."
+        },
+        "ahmdev.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Python executable used as a fallback with 'python -m ahmdev'. On Windows, you may set this to 'py'."
+        },
+        "ahmdev.clearDiagnosticsOnRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "Clear previous AHMDev diagnostics when running a file."
+        },
+        "ahmdev.showRunTerminal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the integrated terminal when running an AHMDev file."
+        }
+      }
+    }
   }
 }

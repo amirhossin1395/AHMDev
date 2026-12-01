@@ -1,48 +1,74 @@
 # AHMDev Language Support for Visual Studio Code
 
-Persian and English language support for **AHMDev** source files (`.AHMDev`).
-
-> The extension source and automated VSIX packaging are maintained here. Marketplace availability begins only after the publisher account and Trusted Publishing policy have been configured and the first publish workflow succeeds.
+Persian and English language support and an integrated run workflow for **AHMDev** source files (`.AHMDev`).
 
 ## Features
 
-- Automatic language detection for `.AHMDev` files
-- Syntax highlighting for Persian and English keywords
-- Highlighting for strings, escape sequences, comments, numbers, constants, operators and punctuation
-- Highlighting for function declarations, function calls and built-in functions
-- Bracket matching, auto-closing and surrounding pairs
-- Indentation rules for brace-delimited blocks
-- Bilingual snippets for common program structures
+- Automatic language detection for `.AHMDev` files.
+- Persian and English syntax highlighting.
+- Highlighting for strings, escapes, comments, numbers, constants, operators and punctuation.
+- Bilingual snippets for common program structures.
+- Keyword and built-in function completion.
+- **Run File** command, editor toolbar button, status-bar button and `Ctrl+F5` (`Cmd+F5` on macOS).
+- **Check File** command with syntax diagnostics in the Problems panel and `Ctrl+Shift+F5`.
+- Integrated terminal execution, including support for interactive `input()`.
+- Automatic fallback from the `ahm` executable to `python -m ahmdev`.
 
-## Install from source
+## Requirements
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/amirhossin1395/AHMDev.git
-   ```
-2. Open the `editors/vscode` directory in Visual Studio Code.
-3. Press `F5` to open an Extension Development Host.
-4. Open or create a file ending in `.AHMDev`.
+- Visual Studio Code 1.80 or newer.
+- AHMDev 2.18 installed in the selected Python environment, or the `ahm` CLI available on PATH.
+- Python 3.10+ when using the Python fallback.
 
-## Build a VSIX package
+## Install AHMDev runtime
 
-Requirements: Node.js 20+ and npm.
+From the repository root:
 
-```bash
+~~~bash
+python -m pip install ./2.18
+~~~
+
+If your system uses `python3` or the Windows Python launcher, adjust the command accordingly.
+
+Verify the installation:
+
+~~~bash
+ahm --version
+~~~
+
+If the `ahm` command is not on PATH, set **AHMDev: Python Path** to the Python executable where AHMDev was installed. The extension will then run `python -m ahmdev`.
+
+## Use the extension
+
+1. Open the `editors/vscode` directory in VS Code, or install the packaged VSIX.
+2. Open a `.AHMDev` file.
+3. Press `Ctrl+F5` / `Cmd+F5`, click the **Run** icon in the editor title, or run **AHMDev: Run File** from the Command Palette.
+4. The integrated terminal opens and displays the program output. Programs using `input()` can receive input there.
+5. Run **AHMDev: Check File** or press `Ctrl+Shift+F5` to validate syntax without executing the program. Errors with line and column information appear in Problems.
+
+## Configure the runtime
+
+Open Settings and search for **AHMDev**:
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `ahmdev.cliPath` | `ahm` | Path to the AHMDev CLI executable |
+| `ahmdev.pythonPath` | `python` | Python executable for `python -m ahmdev` fallback |
+| `ahmdev.clearDiagnosticsOnRun` | `true` | Clear old diagnostics before running |
+| `ahmdev.showRunTerminal` | `true` | Reveal the integrated terminal when running |
+
+You can also use **AHMDev: Select CLI** from the Command Palette to configure the CLI or Python executable.
+
+## Development
+
+~~~bash
 cd editors/vscode
+npm test
+npm run check
 npx --yes @vscode/vsce package
-```
+~~~
 
-The generated `.vsix` file can be installed from the VS Code command palette:
-
-1. Run **Extensions: Install from VSIX...**
-2. Select the generated `ahmdev-language-1.0.2.vsix` file.
-
-Alternatively:
-
-```bash
-code --install-extension ahmdev-language-1.0.2.vsix
-```
+To debug the extension itself, open `editors/vscode` and press `F5` to launch an Extension Development Host. Inside that host, open a `.AHMDev` file and use `Ctrl+F5` to run it.
 
 ## Snippets
 
@@ -57,38 +83,21 @@ code --install-extension ahmdev-language-1.0.2.vsix
 | `ahm-array` | Array literal |
 | `ahm-dict` | Dictionary literal |
 
-## Publish to Visual Studio Marketplace
+## Build a VSIX package
 
-The extension manifest currently uses publisher ID `ahmdev`. A Marketplace publisher with this exact ID must exist before publishing.
+Requirements: Node.js 20+ and npm.
 
-1. Sign in at [Visual Studio Marketplace publisher management](https://marketplace.visualstudio.com/manage).
-2. Create the publisher with ID `ahmdev` if it is available. Publisher IDs are permanent, so check the spelling carefully.
-3. Open the publisher's **Trusted Publishing** settings.
-4. Create a policy with:
-   - Repository owner: `amirhossin1395`
-   - Repository: `AHMDev`
-   - Workflow: `vscode-extension.yml`
-   - Environment: leave empty
-5. Run the **Package and publish VS Code extension** workflow manually with `publish_marketplace` enabled, or push a `vscode-v*` tag after the workflow is configured.
+~~~bash
+npx --yes @vscode/vsce package
+~~~
 
-The workflow uses GitHub Actions OIDC and `vsce publish --oidc`; it does not store a long-lived Marketplace token in the repository. Marketplace publishing is not possible until the publisher and Trusted Publishing policy exist.
+Install the generated VSIX with **Extensions: Install from VSIX...** in the Command Palette.
 
-## Development checks
+## Marketplace publishing
 
-```bash
-node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
-node -e "JSON.parse(require('fs').readFileSync('language-configuration.json', 'utf8'))"
-node -e "JSON.parse(require('fs').readFileSync('syntaxes/ahmdev.tmLanguage.json', 'utf8'))"
-node -e "JSON.parse(require('fs').readFileSync('snippets/ahmdev.json', 'utf8'))"
-npx --yes @vscode/vsce ls
-```
+The Marketplace publisher ID configured in this manifest is `ahm`. The publisher with this exact ID and its publishing credentials must be available before publishing.
 
-## Links
-
-- [AHMDev repository](https://github.com/amirhossin1395/AHMDev)
-- [Persian language reference](../../1.00/docs/LANGUAGE_FA.md)
-- [English language reference](../../1.00/docs/LANGUAGE_EN.md)
-- [Issue tracker](https://github.com/amirhossin1395/AHMDev/issues)
+The repository workflow packages the VSIX automatically. Marketplace publishing requires a configured Trusted Publishing policy for this repository and workflow.
 
 ## License
 
