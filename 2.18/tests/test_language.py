@@ -449,13 +449,13 @@ def test_namespaced_module_import_keeps_exports_under_alias():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "mathlib.AHMDev").write_text(
-            "let hidden = 99\\nfn square(x) { return x * x }\\n", encoding="utf-8"
+            "let hidden = 99\nfn square(x) { return x * x }\n", encoding="utf-8"
         )
         main = root / "main.AHMDev"
         main.write_text(
-            'import "mathlib.AHMDev" as mathlib\\n'
-            'print mathlib.square(9)\\n'
-            'print type(mathlib)\\n',
+            'import "mathlib.AHMDev" as mathlib\n'
+            'print mathlib.square(9)\n'
+            'print type(mathlib)\n',
             encoding="utf-8",
         )
         output = []
@@ -472,11 +472,11 @@ def test_persian_module_alias_keyword():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "tools.AHMDev").write_text(
-            "تابع دوبرابر(x) { بازگردان x * 2 }\\n", encoding="utf-8"
+            "تابع دوبرابر(x) { بازگردان x * 2 }\n", encoding="utf-8"
         )
         main = root / "main.AHMDev"
         main.write_text(
-            'وارد "tools.AHMDev" به_عنوان ابزار\\nچاپ ابزار.دوبرابر(12)\\n',
+            'وارد "tools.AHMDev" به_عنوان ابزار\nچاپ ابزار.دوبرابر(12)\n',
             encoding="utf-8",
         )
         output = []
@@ -490,13 +490,13 @@ def test_namespaced_module_is_cached_and_runs_once():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "counter.AHMDev").write_text(
-            'چاپ "loaded"\\nتابع value() { بازگردان 7 }\\n', encoding="utf-8"
+            'چاپ "loaded"\nتابع value() { بازگردان 7 }\n', encoding="utf-8"
         )
         main = root / "main.AHMDev"
         main.write_text(
-            'import "counter.AHMDev" as first\\n'
-            'import "counter.AHMDev" as second\\n'
-            'چاپ first.value() + second.value()\\n',
+            'import "counter.AHMDev" as first\n'
+            'import "counter.AHMDev" as second\n'
+            'چاپ first.value() + second.value()\n',
             encoding="utf-8",
         )
         output = []
@@ -509,9 +509,9 @@ def test_module_alias_collision_is_rejected():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "lib.AHMDev").write_text("fn value() { return 1 }\\n", encoding="utf-8")
+        (root / "lib.AHMDev").write_text("fn value() { return 1 }\n", encoding="utf-8")
         main = root / "main.AHMDev"
-        main.write_text('let lib = 1\\nimport "lib.AHMDev" as lib\\n', encoding="utf-8")
+        main.write_text('let lib = 1\nimport "lib.AHMDev" as lib\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
 
@@ -524,11 +524,11 @@ def test_nested_module_import_cannot_escape_original_project_root():
         root = base / "project"
         sub = root / "sub"
         sub.mkdir(parents=True)
-        (base / "outside.AHMDev").write_text('print "escaped"\\n', encoding="utf-8")
+        (base / "outside.AHMDev").write_text('print "escaped"\n', encoding="utf-8")
         (sub / "inner.AHMDev").write_text(
-            'import "../../outside.AHMDev" as outside\\n', encoding="utf-8"
+            'import "../../outside.AHMDev" as outside\n', encoding="utf-8"
         )
         main = root / "main.AHMDev"
-        main.write_text('import "sub/inner.AHMDev" as inner\\n', encoding="utf-8")
+        main.write_text('import "sub/inner.AHMDev" as inner\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
