@@ -15,6 +15,7 @@ import string
 from datetime import date, datetime, timedelta, timezone
 from pathlib import PurePath
 from urllib.parse import quote, unquote
+from .go_bridge import go_call
 
 
 def build_builtins(vm):
@@ -288,6 +289,7 @@ def build_builtins(vm):
         "path_extension": path_extension, "path_stem": path_stem,
         "random": random_float, "random_int": random_int,
         "random_choice": random_choice,
+        "go": go_call,
 
         # Common Persian aliases.
         "ریشه": math.sqrt, "توان": pow, "کف": math.floor,
