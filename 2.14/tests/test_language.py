@@ -432,3 +432,11 @@ def test_inherited_class_is_accepted_by_parent_type_annotation():
 def test_parent_instance_is_rejected_by_child_type_annotation():
     with pytest.raises(AHMDevError):
         execute("class Animal {}\nclass Dog extends Animal {}\nlet pet: Dog = Animal()")
+
+
+def test_object_model_example_runs_end_to_end():
+    from pathlib import Path
+    output = []
+    example = Path(__file__).parent.parent / "examples" / "object_model.AHMDev"
+    Interpreter(output=output.append).run_file(example)
+    assert output == ["Woof: Rex", "instance"]
