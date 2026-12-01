@@ -209,7 +209,7 @@ class Interpreter:
 
     def _import_file(self, relative, env, alias=None, node=None):
         if self.source_path is None:
-            raise AHMDevRuntimeError("import فقط هنگام اجرای فایل .AHMDev مجاز است")
+            raise AHMDevRuntimeError("import فقط هنگام اجرای فایل .ahmdev مجاز است")
         candidate = (self.source_path.parent / str(relative)).resolve()
         if candidate.suffix:
             if candidate.suffix.casefold() != ".ahmdev":
