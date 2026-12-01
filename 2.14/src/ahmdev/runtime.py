@@ -1,5 +1,6 @@
-"""Capability-limited interpreter for AHMDev."""
+"""Capability-limited interpreter for AHMDev 2.14."""
 from dataclasses import dataclass
+from pathlib import Path
 from .parser import Node, parse
 from .errors import AHMDevRuntimeError
 from .stdlib import build_builtins
@@ -25,6 +26,11 @@ class ContinueSignal(Exception):
     pass
 
 
+class ThrowSignal(Exception):
+    def __init__(self, value):
+        self.value = value
+
+
 class Interpreter:
     MAX_COLLECTION_SIZE = 100_000
     MAX_SOURCE_LENGTH = 1_000_000
@@ -37,6 +43,8 @@ class Interpreter:
         self.max_steps, self.steps = max_steps, 0
         self.max_depth, self.depth = max_depth, 0
         self.loop_depth = 0
+        self.source_path = None
+        self._import_stack = set()
         self.globals = build_builtins(self)
 
     def safe_range(self, *args):
@@ -133,8 +141,56 @@ class Interpreter:
             raise AHMDevRuntimeError("محدودیت گام‌های اجرای برنامه تمام شد",
                                      node.token.line, node.token.column)
 
-    def run(self, source):
+    def run_file(self, filename):
+        path = Path(filename).resolve()
+        if path.suffix != ".AHMDev":
+            raise AHMDevRuntimeError("پسوند فایل برنامه باید دقیقاً .AHMDev باشد")
+        try:
+            root = path.parent.resolve()
+            text = path.read_text(encoding="utf-8")
+        except OSError as error:
+            raise AHMDevRuntimeError(f"خواندن فایل ناموفق بود: {error}") from error
+        previous = self.source_path
+        self.source_path = path
+        try:
+            return self.run(text, source_path=path)
+        finally:
+            self.source_path = previous
+
+    def _import_file(self, relative):
+        if self.source_path is None:
+            raise AHMDevRuntimeError("import فقط هنگام اجرای فایل .AHMDev مجاز است")
+        candidate = (self.source_path.parent / str(relative)).resolve()
+        if candidate.suffix != ".AHMDev":
+            candidate = candidate.with_suffix(".AHMDev")
+        root = self.source_path.parent.resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError as error:
+            raise AHMDevRuntimeError("import خارج از پوشهٔ برنامه مجاز نیست") from error
+        if not candidate.is_file():
+            raise AHMDevRuntimeError(f"ماژول پیدا نشد: {candidate.name}")
+        if candidate in self._import_stack:
+            raise AHMDevRuntimeError("چرخهٔ import شناسایی شد")
+        try:
+            text = candidate.read_text(encoding="utf-8")
+        except OSError as error:
+            raise AHMDevRuntimeError(f"خواندن ماژول ناموفق بود: {error}") from error
+        if len(text) > self.MAX_SOURCE_LENGTH:
+            raise AHMDevRuntimeError("حجم ماژول از سقف مجاز بیشتر است")
+        self._import_stack.add(candidate)
+        previous = self.source_path
+        self.source_path = candidate
+        try:
+            self.execute(parse(text), self.globals)
+        finally:
+            self.source_path = previous
+            self._import_stack.remove(candidate)
+
+    def run(self, source, source_path=None):
         self.steps = 0
+        if source_path is not None:
+            self.source_path = Path(source_path).resolve()
         if not isinstance(source, str):
             raise AHMDevRuntimeError("کد ورودی باید رشته باشد")
         if len(source) > self.MAX_SOURCE_LENGTH:
@@ -272,6 +328,24 @@ class Interpreter:
                 raise AHMDevRuntimeError("continue فقط داخل حلقه مجاز است",
                                          node.token.line, node.token.column)
             raise ContinueSignal()
+        elif kind == "throw":
+            value = self.evaluate(values[0], env)
+            raise ThrowSignal(value)
+        elif kind == "import":
+            self._import_file(values[0])
+        elif kind == "try":
+            body, catch_name, catch_body, finally_body = values
+            try:
+                self.execute(body, env)
+            except ThrowSignal as signal:
+                if catch_body is None:
+                    raise
+                if catch_name is not None:
+                    env[catch_name] = signal.value
+                self.execute(catch_body, env)
+            finally:
+                if finally_body is not None:
+                    self.execute(finally_body, env)
         elif kind == "return":
             if self.depth == 0:
                 raise AHMDevRuntimeError("return فقط داخل تابع مجاز است", node.token.line, node.token.column)
