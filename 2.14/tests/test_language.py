@@ -333,6 +333,7 @@ def test_class_constructor_fields_and_bound_methods():
     source = (
         "class Person {\n"
         "  fn init(name) { this.name = name }\n"
+        "  fn greet(prefix) { return prefix + this.name }\n"
         "}\n"
         "let person = Person(\"Amir\")\n"
         "print person.name\n"
