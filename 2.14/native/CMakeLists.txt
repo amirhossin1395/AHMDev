@@ -3,6 +3,7 @@ project(ahmdev_native VERSION 2.14.0 LANGUAGES C CXX)
 include(CTest)
 
 add_library(ahmdev_c_runtime STATIC src/ahmdev_c_runtime.c)
+set_target_properties(ahmdev_c_runtime PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(ahmdev_c_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(ahmdev_c_runtime PUBLIC c_std_11)
 if(MSVC)

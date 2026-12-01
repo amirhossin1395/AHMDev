@@ -84,7 +84,7 @@ def main(argv=None):
                     except AHMDevError as error:
                         print(f"خطا / Error: {error}", file=sys.stderr)
         return 0
-    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, GoRuntimeError, GoRuntimeUnavailable, OSError, UnicodeError) as error:
+    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, GoRuntimeError, GoRuntimeUnavailable, OSError, UnicodeError, OverflowError, ZeroDivisionError, TypeError, ValueError) as error:
         print(f"خطا / Error: {error}", file=sys.stderr)
         return 1
 
