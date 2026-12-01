@@ -312,6 +312,7 @@ Tooling / Debugger / LSP
 - بررسی قالب‌بندی در CI با `ahm format --check file.AHMDev`
 - تحلیل ایستای نوع‌ها با `ahm typecheck file.AHMDev`، شامل annotationها و امضای توابع
 - دیباگر تعاملی با `ahm debug file.AHMDev`، گام‌به‌گام، breakpoint و مشاهدهٔ متغیرها
+- کامپایلر Bytecode و ماشین مجازی با `ahm compile file.AHMDev` و `ahm bytecode-run file.ahmbc`
 - مستندات دوزبانه و تست‌های رگرسیون
 
 شروع سریع نسخهٔ جدید:
@@ -323,6 +324,8 @@ ahm --version
 ahm new hello-ahm
 ahm typecheck hello-ahm/src/main.AHMDev
 ahm debug hello-ahm/src/main.AHMDev
+ahm compile hello-ahm/src/main.AHMDev
+ahm bytecode-run hello-ahm/src/main.ahmbc
 ahm run hello-ahm/src/main.AHMDev
 ```
 
