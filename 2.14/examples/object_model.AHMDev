@@ -1,0 +1,21 @@
+# Object-oriented features: constructors, inheritance, overrides, and runtime types.
+
+class Animal {
+    fn init(name: string) {
+        this.name = name
+    }
+
+    fn speak() -> string {
+        return "Animal: " + this.name
+    }
+}
+
+class Dog extends Animal {
+    fn speak() -> string {
+        return "Woof: " + this.name
+    }
+}
+
+let pet: Animal = Dog("Rex")
+print pet.speak()
+print type(pet)

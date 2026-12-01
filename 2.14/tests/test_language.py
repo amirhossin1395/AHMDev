@@ -326,3 +326,117 @@ def test_import_cannot_escape_program_directory():
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
         outside.unlink(missing_ok=True)
+
+
+# Object model regression tests (class and struct declarations).
+def test_class_constructor_fields_and_bound_methods():
+    source = (
+        "class Person {\n"
+        "  fn init(name) { this.name = name }\n"
+        "  fn greet(prefix) { return prefix + this.name }\n"
+        "}\n"
+        "let person = Person(\"Amir\")\n"
+        "print person.name\n"
+        "print person.greet(\"Hello \")\n"
+        "print type(person)"
+    )
+    assert execute(source) == ["Amir", "Hello Amir", "instance"]
+
+def test_class_methods_can_mutate_instance_state():
+    source = (
+        "class Counter { fn init() { this.value = 0 } "
+        "fn increment() { this.value = this.value + 1 } }\n"
+        "let counter = Counter()\n"
+        "counter.increment()\n"
+        "counter.increment()\n"
+        "print counter.value"
+    )
+    assert execute(source) == ["2"]
+
+def test_struct_aliases_and_persian_object_keywords():
+    source = (
+        "ساختار نقطه { تابع آغاز(x, y) { این.x = x این.y = y } }\n"
+        "بگذار p = نقطه(3, 4)\n"
+        "چاپ p.x + p.y\n"
+        "چاپ نوع(p)"
+    )
+    assert execute(source) == ["7", "struct"]
+
+def test_unknown_instance_attribute_is_reported():
+    with pytest.raises(AHMDevError):
+        execute("class Empty {}\nlet item = Empty()\nprint item.missing")
+
+def test_attribute_assignment_requires_an_instance():
+    with pytest.raises(AHMDevError):
+        execute("let value = 3\nvalue.name = 4")
+
+def test_constructor_argument_count_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("class One { fn init(x) {} }\nlet item = One()")
+
+def test_class_method_argument_count_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("class One { fn run(x) {} }\nlet item = One()\nitem.run()")
+
+
+# Runtime-checked type annotations and single inheritance.
+def test_typed_variables_and_function_signatures():
+    source = "let age: number = 12\nfn add(a: number, b: number) -> number { return a + b }\nprint add(age, 8)"
+    assert execute(source) == ["20"]
+
+def test_persian_type_annotation_aliases():
+    assert execute("بگذار نام: رشته = \"آهم\"\nتابع اندازه(متن: رشته) -> عدد { بازگردان طول(متن) }\nچاپ اندازه(نام)") == ["3"]
+
+def test_type_annotation_rejects_wrong_variable_value():
+    with pytest.raises(AHMDevError):
+        execute("let count: number = \"many\"")
+
+def test_type_annotation_rejects_wrong_parameter_and_return_values():
+    with pytest.raises(AHMDevError):
+        execute("fn twice(value: number) -> number { return value * 2 }\nprint twice(\"x\")")
+    with pytest.raises(AHMDevError):
+        execute("fn wrong() -> number { return \"x\" }\nwrong()")
+
+def test_inheritance_uses_parent_methods_and_child_override():
+    source = (
+        "class Animal { fn speak() { return \"sound\" } }\n"
+        "class Dog extends Animal { fn speak() { return \"woof\" } fn kind() { return \"dog\" } }\n"
+        "let dog = Dog()\n"
+        "print dog.speak()\n"
+        "print dog.kind()"
+    )
+    assert execute(source) == ["woof", "dog"]
+
+def test_inherited_constructor_initializes_child_instance():
+    source = "class Base { fn init(value) { this.value = value } }\nclass Child extends Base {}\nlet child = Child(9)\nprint child.value"
+    assert execute(source) == ["9"]
+
+def test_inheritance_rejects_unknown_base_and_struct_base():
+    with pytest.raises(AHMDevError):
+        execute("class Child extends Missing {}")
+    with pytest.raises(AHMDevError):
+        execute("struct Data {}\nclass Child extends Data {}")
+
+
+def test_typed_variable_reassignment_is_checked():
+    with pytest.raises(AHMDevError):
+        execute("let count: number = 1\ncount = \"wrong\"")
+
+def test_typed_variable_accepts_reassignment_of_same_type():
+    assert execute("let count: number = 1\ncount = 2.5\nprint count") == ["2.5"]
+
+def test_inherited_class_is_accepted_by_parent_type_annotation():
+    source = "class Animal {}\nclass Dog extends Animal {}\nlet pet: Animal = Dog()\nprint type(pet)"
+    assert execute(source) == ["instance"]
+
+def test_parent_instance_is_rejected_by_child_type_annotation():
+    with pytest.raises(AHMDevError):
+        execute("class Animal {}\nclass Dog extends Animal {}\nlet pet: Dog = Animal()")
+
+
+def test_object_model_example_runs_end_to_end():
+    from pathlib import Path
+    output = []
+    example = Path(__file__).parent.parent / "examples" / "object_model.AHMDev"
+    Interpreter(output=output.append).run_file(example)
+    assert output == ["Woof: Rex", "instance"]

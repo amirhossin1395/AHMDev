@@ -12,3 +12,13 @@
 ## Explicitly not complete yet
 
 Full native compilation of AHMDev programs, classes, structs, pointer semantics, static typing, modules/import, package management, language-level exception handling, async execution and sandboxed I/O are not implemented by this milestone.
+
+
+## 2.14 completion work (unreleased)
+
+- Added `class` and `struct` declarations with Persian aliases.
+- Added `this` / `این`, instance fields, bound methods, and `init` / `آغاز` constructors.
+- Added member access and assignment with runtime validation and regression tests.
+- `struct` currently has reference semantics; value-copy semantics, inheritance, static typing, and native whole-program compilation remain future work.
+- Added single inheritance for classes, inherited constructors, and method overriding.
+- Added runtime-checked type annotations for variables, parameters, and function return values, including Persian type aliases.

@@ -74,20 +74,43 @@ class Parser:
         t = self.current
         if self.accept("LET"):
             name = self.expect("IDENT", "نام متغیر لازم است")
+            annotation = None
+            if self.accept(":"):
+                annotation = self.expect("IDENT", "نام نوع داده لازم است").value
             self.expect("=", "علامت = لازم است")
-            return Node("let", (name.value, self.expression()), t)
+            return Node("let", (name.value, self.expression(), annotation), t)
         if self.accept("FN"):
             name = self.expect("IDENT", "نام تابع لازم است")
             self.expect("(", "پرانتز باز لازم است")
             params = []
+            param_types = {}
             if self.current.kind != ")":
-                params.append(self.expect("IDENT").value)
-                while self.accept(","):
-                    params.append(self.expect("IDENT").value)
+                while True:
+                    param_name = self.expect("IDENT", "نام پارامتر لازم است").value
+                    params.append(param_name)
+                    if self.accept(":"):
+                        param_types[param_name] = self.expect("IDENT", "نوع پارامتر لازم است").value
+                    if not self.accept(","):
+                        break
             self.expect(")", "پرانتز بسته لازم است")
             if len(params) != len(set(params)):
                 raise AHMDevSyntaxError("پارامتر تکراری است", t.line, t.column)
-            return Node("fn", (name.value, params, self.block()), t)
+            return_type = None
+            if self.accept("->"):
+                return_type = self.expect("IDENT", "نوع خروجی تابع لازم است").value
+            return Node("fn", (name.value, params, self.block(), param_types, return_type), t)
+        if self.current.kind in ("CLASS", "STRUCT"):
+            declaration = self.take()
+            name = self.expect("IDENT", "نام کلاس یا ساختار لازم است")
+            base_name = self.expect("IDENT", "نام کلاس پایه لازم است").value if self.accept("EXTENDS") else None
+            self.expect("{", "آکولاد باز کلاس لازم است")
+            members = []
+            while self.current.kind not in ("}", "EOF"):
+                if self.current.kind != "FN":
+                    raise AHMDevSyntaxError("در این نسخه اعضای کلاس باید با fn تعریف شوند", self.current.line, self.current.column)
+                members.append(self.statement())
+            self.expect("}", "آکولاد بستهٔ کلاس لازم است")
+            return Node("class", (name.value, base_name, members, declaration.kind == "STRUCT"), declaration)
         if self.accept("IF"):
             return self.if_statement(t)
         if self.accept("WHILE"):
@@ -141,7 +164,9 @@ class Parser:
                 return Node("assign", (expression.values[0], value), t)
             if expression.kind == "index":
                 return Node("assign_index", (expression.values[0], expression.values[1], value), t)
-            raise AHMDevSyntaxError("سمت چپ انتساب باید متغیر یا اندیس باشد", t.line, t.column)
+            if expression.kind == "attribute":
+                return Node("assign_attribute", (expression.values[0], expression.values[1], value), t)
+            raise AHMDevSyntaxError("سمت چپ انتساب باید متغیر، اندیس یا ویژگی باشد", t.line, t.column)
         return Node("expr", (expression,), t)
 
     def expression(self, min_prec=1):
@@ -156,6 +181,8 @@ class Parser:
             left = Node("literal", (None,), t)
         elif self.accept("IDENT"):
             left = Node("name", (t.value,), t)
+        elif self.accept("THIS"):
+            left = Node("name", ("this",), t)
         elif self.current.kind in ("-", "+", "NOT"):
             op = self.take().kind
             left = Node("unary", (op, self.expression(7)), t)
@@ -186,6 +213,13 @@ class Parser:
             raise AHMDevSyntaxError("عبارت معتبر نیست", t.line, t.column)
 
         while True:
+            if self.current.kind == ".":
+                if 8 < min_prec:
+                    break
+                attribute_token = self.take()
+                attribute_name = self.expect("IDENT", "نام ویژگی بعد از نقطه لازم است")
+                left = Node("attribute", (left, attribute_name.value), attribute_token)
+                continue
             if self.current.kind == "(":
                 if 8 < min_prec:
                     break
