@@ -8,7 +8,7 @@
 
 - `ahm new <directory>`: create a ready-to-run project structure.
 - `ahm format <file.AHMDev>` (or `ahm fmt`): normalize indentation using lexer tokens.
-- `ahm format --check <file.AHMDev>`: verify formatting in CI without modifying files.
+- `ahm format --check <file.AHMDev>`: verify formatting in CI without modifying files.\n- `ahm typecheck <file.AHMDev>`: statically validate declared variable and function types before running.
 - Formatter preserves source tokens, comments, blank lines and string contents; only leading indentation is normalized.
 - Project creation refuses to overwrite a non-empty directory.
 - All 2.18 language and native-runtime features remain available.
@@ -57,7 +57,7 @@ cd go && go test ./...
 
 ## Compatibility and honest scope
 
-The 3.0 directory retains the 2.18 implementation and regression suite. The formatter is intentionally conservative: it formats indentation, not expression layout. The project manifest is a starter metadata file; a package registry/resolver is not included. This release does not claim a complete native compiler, JIT, self-hosting compiler, or general-purpose sandbox.
+The 3.0 directory retains the 2.18 implementation and regression suite. The formatter is intentionally conservative: it formats indentation, not expression layout. The static type analyzer checks declared variable types, function argument counts and annotated parameter/return types, while unknown dynamic expressions remain `any`. The project manifest is a starter metadata file; a package registry/resolver is not included. This release does not claim a complete native compiler, JIT, self-hosting compiler, or general-purpose sandbox.
 
 راهنمای ابزارهای توسعه:
 - [راهنمای فارسی](docs/TOOLING_FA.md)

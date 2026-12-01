@@ -16,6 +16,7 @@ from .native import (
 from .parser import parse
 from .formatter import format_source
 from .project import create_project
+from .typechecker import check_source
 from .runtime import Interpreter
 
 
@@ -34,6 +35,8 @@ def main(argv=None):
     run_cmd.add_argument("file")
     check_cmd = commands.add_parser("check", help="Validate source syntax")
     check_cmd.add_argument("file")
+    typecheck_cmd = commands.add_parser("typecheck", aliases=["types"], help="Statically check declared types")
+    typecheck_cmd.add_argument("file")
     commands.add_parser("repl", help="Start interactive mode")
     commands.add_parser("native-info", help="Show optional native engine status")
     native_cmd = commands.add_parser("native-eval", help="Evaluate a numeric expression with C++")
@@ -58,6 +61,13 @@ def main(argv=None):
         elif args.command == "check":
             parse(read_source(args.file))
             print("ساختار برنامه معتبر است. / Syntax is valid.")
+        elif args.command in ("typecheck", "types"):
+            diagnostics = check_source(read_source(args.file))
+            if diagnostics:
+                for diagnostic in diagnostics:
+                    print(diagnostic, file=sys.stderr)
+                return 1
+            print("بررسی ایستای نوع‌ها موفق بود. / Static type check passed.")
         elif args.command in ("format", "fmt"):
             path = Path(args.file)
             if path.suffix != ".AHMDev":
