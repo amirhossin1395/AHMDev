@@ -31,7 +31,7 @@ function isAHMDevDocument(document) {
 function activate(context) {
   const output = vscode.window.createOutputChannel("AHMDev");
   const diagnostics = vscode.languages.createDiagnosticCollection("ahmdev");
-  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,  an => an);
   status.text = "$(play) AHMDev";
   status.tooltip = "Run current AHMDev file (Ctrl+F5)";
   status.command = "ahmdev.runFile";

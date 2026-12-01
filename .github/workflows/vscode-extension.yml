@@ -8,6 +8,10 @@ on:
       - ".github/workflows/vscode-extension.yml"
     tags:
       - "vscode-v*"
+  pull_request:
+    paths:
+      - "editors/vscode/**"
+      - ".github/workflows/vscode-extension.yml"
   workflow_dispatch:
     inputs:
       publish_marketplace:
