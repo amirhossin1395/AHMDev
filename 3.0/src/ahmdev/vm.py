@@ -119,7 +119,7 @@ class BytecodeVM:
                     operations = {"==": lambda: left == right, "!=": lambda: left != right,
                                   "<": lambda: left < right, "<=": lambda: left <= right,
                                   ">": lambda: left > right, ">=": lambda: left >= right,
-                                  "IN": lambda: left in right, ">": lambda: left > right}
+                                  "IN": lambda: left in right}
                     try: stack.append(operations[arg]())
                     except (KeyError, TypeError, ValueError) as error: raise self._error(f"مقایسه نامعتبر: {error}", ins) from error
                 elif op == "UNARY":
