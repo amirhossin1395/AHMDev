@@ -34,6 +34,9 @@ jobs:
         working-directory: editors/vscode
         run: |
           node -e "for (const f of ['package.json','language-configuration.json','syntaxes/ahmdev.tmLanguage.json','snippets/ahmdev.json']) JSON.parse(require('fs').readFileSync(f, 'utf8'))"
+      - name: Test extension runtime helpers
+        working-directory: editors/vscode
+        run: npm run check
       - name: Package extension
         working-directory: editors/vscode
         run: npx --yes @vscode/vsce package --out ahmdev-language.vsix

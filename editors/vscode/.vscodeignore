@@ -3,6 +3,5 @@
 node_modules/**
 test/**
 tests/**
-src/**
 *.vsix
 .DS_Store
