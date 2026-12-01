@@ -532,3 +532,74 @@ def test_nested_module_import_cannot_escape_original_project_root():
         main.write_text('import "sub/inner.AHMDev" as inner\n', encoding="utf-8")
         with pytest.raises(AHMDevError):
             Interpreter(output=lambda _: None).run_file(main)
+
+
+def test_nested_namespaced_imports_resolve_from_importing_module():
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        sub = root / "sub"
+        sub.mkdir()
+        (sub / "math.AHMDev").write_text(
+            "fn double(x) { return x * 2 }\\n", encoding="utf-8"
+        )
+        (sub / "tools.AHMDev").write_text(
+            'import "math.AHMDev" as math\\n'
+            "fn quadruple(x) { return math.double(math.double(x)) }\\n",
+            encoding="utf-8",
+        )
+        main = root / "main.AHMDev"
+        main.write_text(
+            'import "sub/tools.AHMDev" as tools\\n'
+            "print tools.quadruple(5)\\n",
+            encoding="utf-8",
+        )
+        output = []
+        Interpreter(output=output.append).run_file(main)
+        assert output == ["20"]
+
+
+def test_circular_namespaced_imports_are_rejected():
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "first.AHMDev").write_text(
+            'import "second.AHMDev" as second\\n'
+            "fn first_value() { return 1 }\\n",
+            encoding="utf-8",
+        )
+        (root / "second.AHMDev").write_text(
+            'import "first.AHMDev" as first\\n'
+            "fn second_value() { return 2 }\\n",
+            encoding="utf-8",
+        )
+        main = root / "main.AHMDev"
+        main.write_text('import "first.AHMDev" as first\\n', encoding="utf-8")
+        with pytest.raises(AHMDevError, match="چرخهٔ import"):
+            Interpreter(output=lambda _: None).run_file(main)
+
+
+def test_namespaced_module_functions_keep_private_module_scope():
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "config.AHMDev").write_text(
+            "let private_value = 40\\n"
+            "fn read_value() { return private_value + 2 }\\n",
+            encoding="utf-8",
+        )
+        main = root / "main.AHMDev"
+        main.write_text(
+            'import "config.AHMDev" as config\\n'
+            "print config.read_value()\\n",
+            encoding="utf-8",
+        )
+        output = []
+        Interpreter(output=output.append).run_file(main)
+        assert output == ["42"]

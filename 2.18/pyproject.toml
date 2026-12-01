@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ahmdev"
 version = "2.18.0"
-description = "AHMDev bilingual programming language with an modular bilingual language runtime with C11, C++20 and Go native components"
+description = "AHMDev bilingual programming language with Python, C11, C++20 and Go runtime components"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
