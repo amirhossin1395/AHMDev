@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"sort"
 	"strconv"
 	"sync"
 )
@@ -61,6 +62,41 @@ func parallelSum(values []float64) float64 {
 	return total
 }
 
+func parallelMapSquare(values []float64) []float64 {
+    output := make([]float64, len(values))
+    if len(values) == 0 { return output }
+    workers := runtime.GOMAXPROCS(0)
+    if workers > len(values) { workers = len(values) }
+    type task struct { index int; value float64 }
+    tasks := make(chan task)
+    var wg sync.WaitGroup
+    for worker := 0; worker < workers; worker++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for item := range tasks { output[item.index] = item.value * item.value }
+        }()
+    }
+    for index, value := range values { tasks <- task{index: index, value: value} }
+    close(tasks)
+    wg.Wait()
+    return output
+}
+
+func numberStats(values []float64) map[string]float64 {
+    if len(values) == 0 {
+        return map[string]float64{"count": 0, "sum": 0, "min": 0, "max": 0, "mean": 0}
+    }
+    minValue, maxValue := values[0], values[0]
+    var total float64
+    for _, value := range values {
+        total += value
+        if value < minValue { minValue = value }
+        if value > maxValue { maxValue = value }
+    }
+    return map[string]float64{"count": float64(len(values)), "sum": total, "min": minValue, "max": maxValue, "mean": total / float64(len(values))}
+}
+
 func handle(req Request) Response {
 	switch req.Op {
 	case "version":
@@ -73,6 +109,17 @@ func handle(req Request) Response {
 		return Response{OK: true, Result: total}
 	case "parallel_sum":
 		return Response{OK: true, Result: parallelSum(req.Values)}
+	case "parallel_map_square":
+		if len(req.Values) > 100000 { return Response{OK: false, Error: "too many values"} }
+		return Response{OK: true, Result: parallelMapSquare(req.Values)}
+	case "stats":
+		if len(req.Values) > 100000 { return Response{OK: false, Error: "too many values"} }
+		return Response{OK: true, Result: numberStats(req.Values)}
+	case "sort_numbers":
+		if len(req.Values) > 100000 { return Response{OK: false, Error: "too many values"} }
+		values := append([]float64(nil), req.Values...)
+		sort.Float64s(values)
+		return Response{OK: true, Result: values}
 	case "sha256":
 		sum := sha256.Sum256([]byte(req.Value))
 		return Response{OK: true, Result: hex.EncodeToString(sum[:])}

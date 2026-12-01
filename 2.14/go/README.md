@@ -11,6 +11,9 @@ Supported operations:
 - `version`
 - `sum`
 - `parallel_sum` using goroutines and channels
+- `parallel_map_square` using a bounded worker pool and indexed result collection
+- `stats` for count, sum, min, max and mean
+- `sort_numbers` for deterministic numeric sorting
 - `sha256`
 - `parse_int`
 
