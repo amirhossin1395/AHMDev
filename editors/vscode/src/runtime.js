@@ -14,7 +14,7 @@ function parseDiagnostic(output) {
   if (!match) return null;
   const line = Math.max(0, Number(match[1]) - 1);
   const column = Math.max(0, Number(match[2]) - 1);
-  const message = text.replace(match[0], "").replace(/^خطا\s*\/\s*Error:\s*/i, "").trim();
+  const message = text.replace(match[0], "").replace(/^(?:خطا\s*\/\s*)?Error:\s*/i, "").trim();
   return { line, column, message: message || "AHMDev error" };
 }
 
