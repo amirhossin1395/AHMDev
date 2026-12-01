@@ -2,7 +2,7 @@
   "name": "ahmdev-language",
   "displayName": "AHMDev Language Support",
   "description": "Persian and English AHMDev support with syntax highlighting, code completion, diagnostics and in-editor execution.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "ahm",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
@@ -25,7 +25,7 @@
     "languages": [{
       "id": "ahmdev",
       "aliases": ["AHMDev", "اهام‌دِو"],
-      "extensions": [".AHMDev"],
+      "extensions": [".ahmdev"],
       "configuration": "./language-configuration.json"
     }],
     "grammars": [{
