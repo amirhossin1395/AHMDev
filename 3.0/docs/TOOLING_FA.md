@@ -5,7 +5,7 @@
 ```bash
 ahm new my-project
 cd my-project
-ahm run src/main.AHMDev
+ahm run src/main.ahmdev
 ```
 
 فرمان `new` پوشه‌های `src/`، فایل شروع برنامه، `ahmdev.toml`، README و `.gitignore` را می‌سازد. اگر پوشهٔ مقصد فایل داشته باشد، فرمان متوقف می‌شود و چیزی را بازنویسی نمی‌کند.
@@ -13,9 +13,9 @@ ahm run src/main.AHMDev
 ## قالب‌بندی
 
 ```bash
-ahm format src/main.AHMDev
-ahm fmt src/main.AHMDev
-ahm format --check src/main.AHMDev
+ahm format src/main.ahmdev
+ahm fmt src/main.ahmdev
+ahm format --check src/main.ahmdev
 ```
 
 قالب‌بند فعلی عمداً محافظه‌کار است: فقط تورفتگی ابتدای خطوط را با توجه به ساختار آکولادها تنظیم می‌کند. رشته‌ها، توضیحات، خطوط خالی و توکن‌های برنامه را تغییر نمی‌دهد.
@@ -27,9 +27,9 @@ ahm format --check src/main.AHMDev
 ## بررسی و اجرا
 
 ```bash
-ahm check src/main.AHMDev
-ahm run src/main.AHMDev
+ahm check src/main.ahmdev
+ahm run src/main.ahmdev
 ahm --version
 ```
 
-فایل‌های زبان باید پسوند دقیق `.AHMDev` داشته باشند.
+فایل‌های زبان باید پسوند دقیق `.ahmdev` داشته باشند.
