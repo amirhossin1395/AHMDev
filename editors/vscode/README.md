@@ -1,10 +1,10 @@
 # AHMDev Language Support for Visual Studio Code
 
-Persian and English language support and an integrated run workflow for **AHMDev** source files (`.AHMDev`).
+Persian and English language support and an integrated run workflow for **AHMDev** source files (`.ahmdev`).
 
 ## Features
 
-- Automatic language detection for `.AHMDev` files.
+- Automatic language detection for `.ahmdev` files.
 - Persian and English syntax highlighting.
 - Highlighting for strings, escapes, comments, numbers, constants, operators and punctuation.
 - Bilingual snippets for common program structures.
@@ -17,7 +17,7 @@ Persian and English language support and an integrated run workflow for **AHMDev
 ## Requirements
 
 - Visual Studio Code 1.80 or newer.
-- AHMDev 2.18 installed in the selected Python environment, or the `ahm` CLI available on PATH.
+- AHMDev 3.0 installed in the selected Python environment, or the `ahm` CLI available on PATH.
 - Python 3.10+ when using the Python fallback.
 
 ## Install AHMDev runtime
@@ -25,7 +25,7 @@ Persian and English language support and an integrated run workflow for **AHMDev
 From the repository root:
 
 ~~~bash
-python -m pip install ./2.18
+python -m pip install ./3.0
 ~~~
 
 If your system uses `python3` or the Windows Python launcher, adjust the command accordingly.
@@ -41,7 +41,7 @@ If the `ahm` command is not on PATH, set **AHMDev: Python Path** to the Python e
 ## Use the extension
 
 1. Open the `editors/vscode` directory in VS Code, or install the packaged VSIX.
-2. Open a `.AHMDev` file.
+2. Open a `.ahmdev` file.
 3. Press `Ctrl+F5` / `Cmd+F5`, click the **Run** icon in the editor title, or run **AHMDev: Run File** from the Command Palette.
 4. The integrated terminal opens and displays the program output. Programs using `input()` can receive input there.
 5. Run **AHMDev: Check File** or press `Ctrl+Shift+F5` to validate syntax without executing the program. Errors with line and column information appear in Problems.
@@ -68,7 +68,7 @@ npm run check
 npx --yes @vscode/vsce package
 ~~~
 
-To debug the extension itself, open `editors/vscode` and press `F5` to launch an Extension Development Host. Inside that host, open a `.AHMDev` file and use `Ctrl+F5` to run it.
+To debug the extension itself, open `editors/vscode` and press `F5` to launch an Extension Development Host. Inside that host, open a `.ahmdev` file and use `Ctrl+F5` to run it.
 
 ## Snippets
 
