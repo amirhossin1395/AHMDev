@@ -8,7 +8,7 @@
 
 - `ahm new <directory>`: create a ready-to-run project structure.
 - `ahm format <file.AHMDev>` (or `ahm fmt`): normalize indentation using lexer tokens.
-- `ahm format --check <file.AHMDev>`: verify formatting in CI without modifying files.\n- `ahm typecheck <file.AHMDev>`: statically validate declared variable and function types before running.
+- `ahm format --check <file.AHMDev>`: verify formatting in CI without modifying files.\n- `ahm typecheck <file.AHMDev>`: statically validate declared variable and function types before running.\n- `ahm debug <file.AHMDev>`: step through statements, set line breakpoints and inspect variables.
 - Formatter preserves source tokens, comments, blank lines and string contents; only leading indentation is normalized.
 - Project creation refuses to overwrite a non-empty directory.
 - All 2.18 language and native-runtime features remain available.
