@@ -17,6 +17,7 @@ from .parser import parse
 from .formatter import format_source
 from .project import create_project
 from .typechecker import check_source
+from .debugger import Debugger, DebuggerExit
 from .runtime import Interpreter
 
 
@@ -33,6 +34,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command")
     run_cmd = commands.add_parser("run", help="Run a source file")
     run_cmd.add_argument("file")
+    debug_cmd = commands.add_parser("debug", help="Run an interactive statement debugger")
+    debug_cmd.add_argument("file")
     check_cmd = commands.add_parser("check", help="Validate source syntax")
     check_cmd.add_argument("file")
     typecheck_cmd = commands.add_parser("typecheck", aliases=["types"], help="Statically check declared types")
@@ -58,6 +61,12 @@ def main(argv=None):
     try:
         if args.command == "run":
             Interpreter().run_file(args.file)
+        elif args.command == "debug":
+            debugger = Debugger()
+            try:
+                Interpreter(trace_hook=debugger.trace).run_file(args.file)
+            except DebuggerExit:
+                print("اجرای برنامه توسط دیباگر متوقف شد. / Debug session stopped.")
         elif args.command == "check":
             parse(read_source(args.file))
             print("ساختار برنامه معتبر است. / Syntax is valid.")

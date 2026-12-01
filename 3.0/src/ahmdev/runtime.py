@@ -74,8 +74,9 @@ class Interpreter:
     MAX_NUMBER_BITS = 4_096
     MAX_STRINGIFY_DEPTH = 100
 
-    def __init__(self, output=print, input_fn=input, max_steps=100_000, max_depth=100):
+    def __init__(self, output=print, input_fn=input, max_steps=100_000, max_depth=100, trace_hook=None):
         self.output, self.input_fn = output, input_fn
+        self.trace_hook = trace_hook
         self.max_steps, self.steps = max_steps, 0
         self.max_depth, self.depth = max_depth, 0
         self.loop_depth = 0
@@ -268,6 +269,8 @@ class Interpreter:
     def execute(self, node, env):
         self.tick(node)
         kind, values = node.kind, node.values
+        if self.trace_hook is not None and kind != "block":
+            self.trace_hook(node, env)
         if kind == "block":
             for statement in values[0]:
                 self.execute(statement, env)
