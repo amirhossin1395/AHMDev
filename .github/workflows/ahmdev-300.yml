@@ -23,12 +23,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install package and test tools
-        working-directory: 3.0
+        working-directory: "3.0"
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
       - name: Run inherited compatibility and bridge tests
-        working-directory: 3.0
+        working-directory: "3.0"
         run: python -m pytest -q
 
   native-cpp:
@@ -49,10 +49,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Python bridge tests
-        working-directory: 3.0
+        working-directory: "3.0"
         run: python -m pip install -e ".[dev]"
       - name: Test native Python bridge
-        working-directory: 3.0
+        working-directory: "3.0"
         run: python -m pytest -q tests/test_native_bridge.py
 
 
@@ -81,7 +81,7 @@ jobs:
         working-directory: 3.0/go
         run: go test ./...
       - name: Test Python to Go bridge
-        working-directory: 3.0
+        working-directory: "3.0"
         env:
           AHMDEV_GO_BINARY: ${{ github.workspace }}/3.0/go/ahmgo
         run: |
