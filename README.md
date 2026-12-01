@@ -9,6 +9,9 @@
   <a href="https://github.com/amirhossin1395/AHMDev/actions"><img alt="CI" src="https://github.com/amirhossin1395/AHMDev/actions/workflows/ahmdev-100.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
+  <img alt="C11 runtime" src="https://img.shields.io/badge/C-C11-A8B9CC">
+  <img alt="C++20 native engine" src="https://img.shields.io/badge/C%2B%2B-C%2B%2B20-00599C">
+  <img alt="Go runtime" src="https://img.shields.io/badge/Go-1.22-00ADD8">
   <img alt="Source extension" src="https://img.shields.io/badge/source-.AHMDev-7c3aed">
 </p>
 
@@ -157,9 +160,11 @@ AHMDev را در چهار لایه بخوانید:
 5. `2.14/src/ahmdev/native.py`
 6. `2.14/tests/`
 7. `2.14/examples/`
-8. بخش‌های C/C++ و Go که در ادامهٔ توسعه اضافه می‌شوند
+8. `2.14/native/src/ahmdev_c_runtime.c` و `2.14/native/src/ahmdev_c_runtime.h` برای هستهٔ C11
+9. `2.14/native/src/ahmdev_native.cpp` و `2.14/native/include/ahmdev_native.h` برای موتور C++20 و ABI
+10. `2.14/go/cmd/ahmgo/` برای runtime و پردازش موازی Go
 
-در معماری 2.14، Python مسیر compatibility و runtime فعلی را نگه می‌دارد، C/C++ برای لایه‌های native و low-level و Go برای سرویس‌ها، concurrency، networking و اجزای مناسب backend وارد معماری می‌شوند.
+در کد فعلی 2.14، Python مسئول lexer، parser، مفسر سازگار، کتابخانهٔ استاندارد و orchestration است؛ C11 عملیات صحیح 64 بیتیِ کنترل‌شده و اعتبارسنجی ورودی را انجام می‌دهد؛ C++20 موتور عبارت‌های عددی و ABI را پیاده می‌کند؛ و Go worker مستقل، جمع و map موازی، آمار و مرتب‌سازی را اجرا می‌کند. شبکهٔ عمومی، کامپایل کامل Native و async/await هنوز پیاده‌سازی نشده‌اند.
 
 > ⚠️ هر قابلیتی که هنوز در کد، تست و CI پیاده‌سازی نشده باشد، «هدف توسعه» است و نباید قابلیت نهایی 2.14 تلقی شود.
 

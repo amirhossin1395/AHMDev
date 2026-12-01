@@ -12,6 +12,10 @@ def test_go_runtime_operations_when_built():
         pytest.skip("Go runtime binary is not built")
     assert go_call("version") == "AHMDev Go runtime 2.14"
     assert go_call("parallel_sum", values=[1, 2, 3, 4]) == pytest.approx(10.0)
+    assert go_call("parallel_map_square", values=[-2, 3, 4]) == [4.0, 9.0, 16.0]
+    assert go_call("sort_numbers", values=[3, -1, 2]) == [-1.0, 2.0, 3.0]
+    stats = go_call("stats", values=[2, 4, 6])
+    assert stats == {"count": 3, "sum": 12, "min": 2, "max": 6, "mean": 4}
     assert len(go_call("sha256", value="AHMDev")) == 64
 
 

@@ -10,6 +10,7 @@ from .native import (
     NativeEvaluationError,
     NativeRuntimeUnavailable,
     evaluate_expression,
+    evaluate_integer_operation,
     native_available,
 )
 from .parser import parse
@@ -35,6 +36,10 @@ def main(argv=None):
     commands.add_parser("native-info", help="Show optional native engine status")
     native_cmd = commands.add_parser("native-eval", help="Evaluate a numeric expression with C++")
     native_cmd.add_argument("expression")
+    integer_cmd = commands.add_parser("native-int", help="Run checked int64 arithmetic in C")
+    integer_cmd.add_argument("operation", choices=("add", "sub", "mul", "div", "mod"))
+    integer_cmd.add_argument("left", type=int)
+    integer_cmd.add_argument("right", type=int)
     go_cmd = commands.add_parser("go-call", help="Call an explicit operation in the optional Go runtime")
     go_cmd.add_argument("operation")
     go_cmd.add_argument("value", nargs="?")
@@ -53,6 +58,8 @@ def main(argv=None):
                 return 2
         elif args.command == "native-eval":
             print(evaluate_expression(args.expression))
+        elif args.command == "native-int":
+            print(evaluate_integer_operation(args.operation, args.left, args.right))
         elif args.command == "go-call":
             if args.operation == "version":
                 print(go_call("version"))
@@ -77,7 +84,7 @@ def main(argv=None):
                     except AHMDevError as error:
                         print(f"خطا / Error: {error}", file=sys.stderr)
         return 0
-    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, GoRuntimeError, GoRuntimeUnavailable, OSError, UnicodeError) as error:
+    except (AHMDevError, NativeEvaluationError, NativeRuntimeUnavailable, GoRuntimeError, GoRuntimeUnavailable, OSError, UnicodeError, OverflowError, ZeroDivisionError, TypeError, ValueError) as error:
         print(f"خطا / Error: {error}", file=sys.stderr)
         return 1
 

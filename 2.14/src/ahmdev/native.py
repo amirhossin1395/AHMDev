@@ -47,6 +47,9 @@ def _load_library():
                 ctypes.c_size_t,
             ]
             function.restype = ctypes.c_int
+            integer_function = library.ahm_eval_integer_operation
+            integer_function.argtypes = [ctypes.c_char_p, ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(ctypes.c_int64)]
+            integer_function.restype = ctypes.c_int
             return library
     raise NativeRuntimeUnavailable(
         "هستهٔ بومی ساخته نشده است؛ ابتدا دستورهای CMake در پوشهٔ native را اجرا کنید."
@@ -77,4 +80,31 @@ def evaluate_expression(expression: str) -> float:
     if status != 0:
         message = error.value.decode("utf-8", errors="replace") or "خطای نامشخص هستهٔ بومی"
         raise NativeEvaluationError(message)
+    return result.value
+
+
+def evaluate_integer_operation(operation: str, left: int, right: int) -> int:
+    """Run checked signed-64-bit arithmetic in the C11 runtime."""
+    if operation not in {"add", "sub", "mul", "div", "mod"}:
+        raise ValueError("عملیات صحیح پشتیبانی نمی‌شود")
+    if isinstance(left, bool) or not isinstance(left, int):
+        raise TypeError("عملوند اول باید عدد صحیح باشد")
+    if isinstance(right, bool) or not isinstance(right, int):
+        raise TypeError("عملوند دوم باید عدد صحیح باشد")
+    if not -(2**63) <= left < 2**63 or not -(2**63) <= right < 2**63:
+        raise OverflowError("عملوند خارج از بازهٔ int64 است")
+    try:
+        library = _load_library()
+    except OSError as exc:
+        raise NativeRuntimeUnavailable(f"بارگذاری هستهٔ بومی ناموفق بود: {exc}") from exc
+    result = ctypes.c_int64()
+    status = library.ahm_eval_integer_operation(
+        operation.encode("ascii"), left, right, ctypes.byref(result)
+    )
+    if status == 2:
+        raise ZeroDivisionError("تقسیم یا باقیمانده بر صفر مجاز نیست")
+    if status == 3:
+        raise OverflowError("نتیجه از بازهٔ signed 64-bit خارج شد")
+    if status != 0:
+        raise NativeEvaluationError("عملیات صحیح نامعتبر است")
     return result.value
