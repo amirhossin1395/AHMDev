@@ -91,7 +91,7 @@ class BytecodeVM:
             if self.steps > self.max_steps: raise self._error("سقف تعداد دستورهای اجراشده رد شد", ins)
             op, arg, stack = ins["op"], ins.get("arg"), frame.stack
             try:
-                if op == "CONST": stack.append(arg)
+                if op == "CONST": stack.append(self._check(arg, ins))
                 elif op == "LOAD":
                     if arg not in frame.env: raise self._error(f"نام تعریف نشده: {arg}", ins)
                     stack.append(frame.env[arg])
