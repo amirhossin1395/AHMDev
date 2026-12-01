@@ -37,7 +37,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
-            Interpreter().run(read_source(args.file))
+            Interpreter().run_file(args.file)
         elif args.command == "check":
             parse(read_source(args.file))
             print("ساختار برنامه معتبر است. / Syntax is valid.")
